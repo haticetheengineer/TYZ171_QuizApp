@@ -657,7 +657,7 @@ function renderChips() {
   const n = QUESTIONS.filter(q => selected.has(q.t)).length;
   const info = $('sel-info');
   info.classList.remove('warn');
-  info.textContent = n ? `Seçili: ${selected.size} konu · ${n} soru` : 'Çalışmak istediğin konuların peteklerine dokun.';
+  info.textContent = n ? `Seçili: ${selected.size} konu · ${n} soru` : '🐝 Bal peteklerine tıklayarak çalışmak istediğiniz konuyu seçin.';
 }
 $('all-topics').onclick = () => { selected = new Set(TOPICS); renderChips(); };
 $('no-topics').onclick = () => { selected = new Set(); renderChips(); };
