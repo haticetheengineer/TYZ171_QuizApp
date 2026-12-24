@@ -368,6 +368,8 @@
     .nav-mid { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
     td, th { padding: 6px 7px; font-size: 12.5px; }
   }
+#sel-info.warn{color:#b3261e;font-weight:700;animation:selShake .4s}
+@keyframes selShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
 </head>
 <body>
@@ -450,7 +452,7 @@
       <label class="toggle"><input type="checkbox" id="shuffle"> Soruları karışık sırayla getir</label>
 
       <div class="start-actions">
-        <button class="btn primary" id="start-btn" disabled>Çalışmaya Başla →</button>
+        <button class="btn primary" id="start-btn">Çalışmaya Başla →</button>
         <button class="btn" id="resume-btn" hidden>Kaldığım yerden devam et</button>
       </div>
       <div class="hint" id="sel-info">Sorular yükleniyor…</div>
@@ -616,7 +618,7 @@ const TOPICS = [...new Set(QUESTIONS.map(q => q.t))];
 let answers = {};          // question number -> chosen index
 let order = [];            // list of question numbers in this session
 let pos = 0;
-let selected = new Set(TOPICS);
+let selected = new Set();
 
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ answers, order, pos, topics: [...selected] })); } catch (e) {}
@@ -651,10 +653,11 @@ function updateStats() {
 
 /* ---------- start screen ---------- */
 function renderChips() {
-  buildHive($('topic-chips'), TOPICS.map(t => ({ label: t, count: QUESTIONS.filter(q => q.t === t).length + ' soru', on: selected.has(t), click: () => { if (selected.size === TOPICS.length) selected = new Set([t]); else if (selected.has(t)) selected.delete(t); else selected.add(t); renderChips(); } })));
+  buildHive($('topic-chips'), TOPICS.map(t => ({ label: t, count: QUESTIONS.filter(q => q.t === t).length + ' soru', on: selected.has(t), click: () => { selected.has(t) ? selected.delete(t) : selected.add(t); renderChips(); } })));
   const n = QUESTIONS.filter(q => selected.has(q.t)).length;
-  $('sel-info').textContent = `Seçili: ${n} soru`;
-  $('start-btn').disabled = n === 0;
+  const info = $('sel-info');
+  info.classList.remove('warn');
+  info.textContent = n ? `Seçili: ${selected.size} konu · ${n} soru` : 'Çalışmak istediğin konuların peteklerine dokun.';
 }
 $('all-topics').onclick = () => { selected = new Set(TOPICS); renderChips(); };
 $('no-topics').onclick = () => { selected = new Set(); renderChips(); };
@@ -668,6 +671,13 @@ function startSession(nums) {
   renderQuestion();
 }
 $('start-btn').onclick = () => {
+  if (!selected.size) {
+    const info = $('sel-info');
+    info.textContent = '🐝 Lütfen en az bir konu seçin.';
+    info.classList.remove('warn'); void info.offsetWidth; info.classList.add('warn');
+    $('topic-chips').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   let nums = QUESTIONS.filter(q => selected.has(q.t)).map(q => q.n);
   if ($('shuffle').checked) {
     for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
@@ -843,7 +853,7 @@ $('retry-wrong').onclick = () => {
 };
 $('back-quiz').onclick = () => { show('quiz-screen'); renderQuestion(); };
 $('reset-btn').onclick = () => {
-  answers = {}; order = []; pos = 0; selected = new Set(TOPICS);
+  answers = {}; order = []; pos = 0; selected = new Set();
   try { localStorage.removeItem(STORE); } catch (e) {}
   $('resume-btn').hidden = true; updateStats(); renderChips(); show('start-screen');
 };
@@ -854,7 +864,6 @@ if (saved) {
   answers = saved.answers || {};
   order = saved.order.filter(n => byNum[n]);
   pos = Math.min(saved.pos || 0, order.length - 1);
-  if (saved.topics) selected = new Set(saved.topics.filter(t => TOPICS.includes(t)));
   $('resume-btn').hidden = false;
   updateStats();
 }
