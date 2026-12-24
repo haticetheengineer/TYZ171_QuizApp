@@ -77,8 +77,8 @@ Bu materyal, Kapadokya Üniversitesi Temel Yapay Zekâ (TYZ171) dersi kapsamınd
 
 ## 👩‍🏫 Hazırlayan
 
-**Hatice Tekiş**  
-Öğr. Gör., Kapadokya Üniversitesi
+**Öğr. Gör. Hatice Tekiş**  
+Kapadokya Üniversitesi
 
 ---
 
