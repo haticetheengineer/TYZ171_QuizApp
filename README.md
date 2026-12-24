@@ -3,7 +3,7 @@
 > 🎓 Kapadokya Üniversitesi · 2026–2027 Güz  
 > 🧠 Temel Yapay Zekâ dersi için hazırlanmış interaktif final çalışma modülü.
 
-Bu modül, dönem boyunca işlenen yapay zekâ kavramlarını **500 çoktan seçmeli soru** üzerinden pekiştirmek için hazırlanmıştır. Her sorudan sonra kısa bir açıklama gösterilir; öğrenci yalnızca doğru şıkkı değil, **neden doğru olduğunu** da öğrenir. 💡
+Bu modül, dönem boyunca işlenen yapay zekâ kavramlarını **500 çoktan seçmeli soru** ve **71 kavram kartı (flash kart)** ile pekiştirmek için hazırlanmıştır. Her sorudan sonra kısa bir açıklama gösterilir; öğrenci yalnızca doğru şıkkı değil, **neden doğru olduğunu** da öğrenir. 💡
 
 ## 🔗 Canlı Erişim
 
@@ -30,7 +30,17 @@ Modül, 14 ana başlık altında 500 soru içerir:
 | 🇪🇺 AB Yapay Zekâ Yasası | 21 |
 | 🤝 YZ Ajanları | 20 |
 
-## ✨ Özellikler
+## 🃏 Flash Kartlar
+
+Sitenin üstündeki **Flash Kartlar** sekmesinde, 14 konunun temel kavramları kartlar hâlinde yer alır. Doğrudan açmak için: [#kartlar](https://haticetheengineer.github.io/TYZ171_QuizApp/#kartlar)
+
+- 🔄 **Çevir:** Karta dokun; arka yüzde tanım ve kısa bir örnek görünür.
+- ✅ **Biliyorum / ↻ Tekrar et:** Kartları işaretle, sayaçla takip et.
+- 🎯 **Yalnızca tekrar edilecekler:** Emin olmadığın kartlara odaklan.
+- 🏷️ **Konu filtresi** ve 🔀 **karışık sıra** seçenekleri.
+- ⌨️ Klavye: Boşluk çevirir, ← → geçiş, B biliyorum, T tekrar et.
+
+## ✨ Quiz Özellikleri
 
 - ✅ **Anlık geri bildirim:** Doğru şık yeşil, seçilen yanlış şık kırmızı olarak işaretlenir.
 - 💬 **Kısa açıklamalar:** Yanlış cevapta doğru şık ve 1–2 satırlık açıklama gösterilir.
@@ -62,7 +72,7 @@ Modül, 14 ana başlık altında 500 soru içerir:
 
 ## 🛠 Teknik Bilgi
 
-- 📄 `index.html` — arayüz (vanilla JavaScript, kütüphane bağımlılığı yok)
+- 📄 `index.html` — arayüz ve flash kartlar (vanilla JavaScript, kütüphane bağımlılığı yok)
 - 🗃️ `questions.json` — 500 soru, vakalar, cevaplar ve açıklamalar
 - 🔐 İlerleme yalnızca kullanıcının kendi tarayıcısında (localStorage) tutulur; hiçbir veri sunucuya gönderilmez.
 - 🌐 Sorular `questions.json` dosyasından yüklendiği için sayfa bir web sunucusu üzerinden (ör. GitHub Pages) açılmalıdır.
@@ -77,8 +87,8 @@ Bu materyal, Kapadokya Üniversitesi Temel Yapay Zekâ (TYZ171) dersi kapsamınd
 
 ## 👩‍🏫 Hazırlayan
 
-**Öğr. Gör.Hatice Tekiş**  
-Kapadokya Üniversitesi
+**Hatice Tekiş**  
+Öğr. Gör., Kapadokya Üniversitesi
 
 ---
 
