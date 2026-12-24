@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Temel Yapay Zekâ (TYZ171) — Final Çalışma Soruları</title>
-<meta name="claude:search" content="Temel Yapay Zekâ (TYZ171) dersi için 500 soruluk interaktif final çalışma testi. Öğrenci şık seçer; doğru şık yeşil, yanlış seçilen şık kırmızı olur ve kısa bir açıklama gösterilir. Konu filtresi, karışık sıra, soru numarasına atlama ve konu bazlı sonuç ekranı vardır. Koyu temalı çoktan seçmeli quiz.">
+<meta name="claude:search" content="Temel Yapay Zekâ (TYZ171) dersi için 500 soruluk interaktif final çalışma testi ve kavram flash kartları. Öğrenci şık seçer; doğru şık yeşil, yanlış seçilen şık kırmızı olur ve kısa bir açıklama gösterilir. Konu filtresi, karışık sıra, soru numarasına atlama ve konu bazlı sonuç ekranı vardır. Koyu temalı çoktan seçmeli quiz.">
 <style>
   :root {
     color-scheme: dark;
@@ -158,6 +158,196 @@
   .topic-row-score { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: var(--ink-mute); text-align: right; }
 
   footer { text-align: center; color: var(--ink-dim); font-size: 11.5px; margin-top: 36px; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+  .tab { flex: 1; padding: 11px 14px; background: transparent; border: 0; border-radius: 6px; color: var(--ink-mute); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
+  .tab:hover { color: var(--ink); }
+  .tab.on { background: var(--panel-2); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
+  .tab:focus-visible, .btn:focus-visible, .chip:focus-visible, .option:focus-visible, .fc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* flash cards */
+  .fc-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 12px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: var(--ink-dim); }
+  .fc-bar b { color: var(--ink); font-weight: 500; }
+  .fc-bar .k { color: var(--accent); }
+  .fc-bar .r { color: var(--wrong); }
+  .fc { display: block; width: 100%; perspective: 1400px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: inherit; color: var(--ink); margin-bottom: 16px; }
+  .fc-inner { display: grid; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+  .fc.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px; min-height: 260px; display: flex; flex-direction: column; }
+  .fc-back { transform: rotateY(180deg); background: var(--panel-2); border-color: var(--accent); }
+  .fc-face.known { border-color: var(--accent); }
+  .fc-face.again { border-color: var(--wrong); }
+  .fc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: var(--ink-dim); letter-spacing: 0.06em; }
+  .fc-front-text { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Fraunces', Georgia, serif; font-size: 25px; line-height: 1.3; padding: 24px 6px; }
+  .fc-back-text { font-size: 16px; line-height: 1.6; margin: 16px 0 14px; }
+  .fc-ex { font-size: 14px; color: #cfd6de; background: var(--case); border-left: 3px solid var(--ink-dim); border-radius: 4px; padding: 10px 14px; line-height: 1.55; }
+  .fc-ex b { display: block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); font-weight: 500; margin-bottom: 4px; }
+  .fc-hint { text-align: center; font-size: 12px; color: var(--ink-dim); }
+  .fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .btn.again { border-color: var(--wrong); color: var(--wrong); }
+  .btn.again:hover:not(:disabled) { background: var(--wrong-bg); color: var(--wrong); border-color: var(--wrong); }
+  .btn.know { border-color: var(--accent); color: var(--accent); }
+  .btn.know:hover:not(:disabled) { background: var(--right-bg); }
+  .fc-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+  .fc-empty { text-align: center; color: var(--ink-mute); padding: 40px 10px; }
+  @media (max-width: 560px) {
+    .fc-face { padding: 20px 16px; min-height: 240px; }
+    .fc-front-text { font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ---- honey theme ---- */
+  :root {
+    color-scheme: light;
+    --bg: #f7f1e6;
+    --panel: #ffffff;
+    --panel-2: #fbf5ea;
+    --line: #eadcc3;
+    --ink: #241a17;
+    --ink-mute: #6b584a;
+    --ink-dim: #9b8672;
+    --accent: #8e5915;
+    --honey: #f0a818;
+    --amber: #d4860a;
+    --honey-g: linear-gradient(160deg, #f9c94e 0%, #eda51a 55%, #d88a08 100%);
+    --cream: #ffefa8;
+    --dark: #1a141a;
+    --ok: #4f7a2a;
+    --ok-bg: #eef5e2;
+    --ok-line: #a5c77a;
+    --wrong: #c4402f;
+    --wrong-bg: #fdeae6;
+    --right-bg: #fff4cf;
+    --chip: #f6ead3;
+    --case: #fdf8ef;
+  }
+  html, body { background: var(--bg); color: var(--ink); }
+  body::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23d99a1e' stroke-opacity='.17' stroke-width='1.2'/%3E%3C/svg%3E"); background-size: 56px 100px; }
+  header { background: var(--dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23f4b315' stroke-opacity='.22' stroke-width='1.2'/%3E%3C/svg%3E"); background-size: 56px 100px; border: 0; border-radius: 18px; padding: 24px 26px; margin-bottom: 22px; position: relative; overflow: hidden; box-shadow: 0 14px 30px rgba(26,20,26,.18); }
+  header::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(244,179,21,.35), transparent 65%); pointer-events: none; }
+  header > * { position: relative; z-index: 1; }
+  .eyebrow { color: var(--honey); }
+  h1 { color: #fbf3e4; }
+  .subtitle { color: #d3af85; }
+  .stat-label { color: #b59a7c; }
+  .stat-value { color: #fbf3e4; }
+  .stat-value.ok { color: #b9dc86; }
+  .stat-value.bad { color: #ff9f8f; }
+  .tabs { border-radius: 999px; padding: 5px; }
+  .tab { border-radius: 999px; }
+  .tab.on { background: var(--honey); color: var(--dark); box-shadow: none; font-weight: 600; }
+  .progress-track { height: 6px; background: #efe3cc; border-radius: 99px; }
+  .progress-fill { background: linear-gradient(90deg, var(--honey), var(--amber)); }
+  .card { border-radius: 16px; box-shadow: 0 2px 0 rgba(142,89,21,.06); }
+  .chip { background: var(--panel-2); }
+  .chip.on { border-color: var(--amber); background: var(--right-bg); color: var(--dark); }
+  .chip.on .cnt { color: var(--accent); }
+  .toggle input { accent-color: var(--amber); }
+  .q-topic { background: var(--chip); color: var(--accent); }
+  .case { color: var(--ink); border-left-color: var(--honey); background: var(--case); }
+  .formula { color: var(--ink); background: #f6ecd8; }
+  th, td:first-child, th:first-child { background: #f6ecd8; color: var(--ink-mute); }
+  td { color: var(--ink); }
+  .option { border-radius: 10px; }
+  .option:hover:not(:disabled) { background: #fff4d6; border-color: var(--honey); }
+  .option-letter { background: #fff; border: 1px solid var(--line); color: var(--accent); border-radius: 50%; }
+  .option.correct { background: var(--ok-bg); border-color: var(--ok-line); }
+  .option.correct .option-letter { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .option.wrong .option-letter { color: #fff; border-color: var(--wrong); }
+  .explanation { border-left-color: var(--ok); border-radius: 10px; }
+  .exp-label { color: var(--ok); }
+  .btn { border-radius: 999px; }
+  .btn:hover:not(:disabled) { border-color: var(--amber); color: var(--accent); }
+  .btn.primary { background: var(--honey); border-color: var(--honey); color: var(--dark); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--amber); border-color: var(--amber); color: var(--dark); }
+  .jump:focus { border-color: var(--amber); }
+  .final-score { color: var(--accent); }
+  .final-score span { color: var(--ink-dim); }
+  .bar i { background: var(--ok); }
+  .fc-face { border-radius: 16px; border-top: 4px solid var(--honey); }
+  .fc-back { background: #fffaf0; border-color: var(--line); border-top-color: var(--amber); }
+  .fc-face.known { border-color: var(--ok-line); border-top-color: var(--ok); }
+  .fc-face.again { border-color: #eba79c; border-top-color: var(--wrong); }
+  .fc-front-text { color: var(--ink); }
+  .fc-ex { color: var(--ink-mute); background: var(--case); border-left-color: var(--honey); }
+  .fc-bar b { color: var(--ink); }
+  .fc-bar .k { color: var(--ok); }
+  .btn.know { border-color: var(--ok-line); color: var(--ok); }
+  .btn.know:hover:not(:disabled) { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .btn.again:hover:not(:disabled) { color: var(--wrong); }
+  :focus-visible { outline-color: var(--amber) !important; }
+
+  .tab.on, .btn.primary { background: var(--honey-g); border-color: #e09a12; }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(160deg, #f6bb33, #d88a08); }
+  .progress-fill { background: var(--honey-g); }
+  /* header bees */
+  header { padding-right: 220px; }
+  .deco { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 200px; height: 125px; z-index: 0 !important; pointer-events: none; }
+  header .stats { position: relative; z-index: 2; }
+  @media (max-width: 720px) {
+    header { padding-right: 26px; padding-bottom: 26px; }
+    .deco { width: 112px; height: 70px; top: auto; bottom: 6px; transform: none; right: 6px; }
+  }
+  .bee-final { display: block; width: 74px; height: 56px; margin: 0 auto 4px; }
+  /* honeycomb topic picker */
+  .hive { display: block; padding: 4px 0 6px; }
+  .hive-row { display: flex; justify-content: center; gap: 6px; }
+  .hex { --w: 112px; width: var(--w); height: calc(var(--w) * 1.1547); flex: none; border: 0; padding: 2px; cursor: pointer; background: #e7b74e; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); transition: transform .15s ease, background .15s ease; font-family: inherit; }
+  .hex-in { width: 100%; height: 100%; clip-path: inherit; background: #fff8e6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 10px; gap: 3px; color: var(--ink); }
+  .hex-in b { font-size: 12px; font-weight: 600; line-height: 1.25; }
+  .hex-in i { font-style: normal; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; color: var(--accent); }
+  .hex:hover { transform: translateY(-2px); }
+  .hex:hover .hex-in { background: #fff0c4; }
+  .hex.on { background: #b9740a; }
+  .hex.on .hex-in { background: var(--honey-g); color: #1a141a; }
+  .hex.on .hex-in i { color: #5a3608; }
+  .hex:focus-visible { outline: none; }
+  .hex:focus-visible .hex-in { background: #ffe39a; }
+  @media (max-width: 380px) { .hex { --w: 100px; } .hex-in b { font-size: 11px; } }
+
+  /* ---- sunflower yellow ---- */
+  :root {
+    --bg: #f9e76c;
+    --panel: #fffbe6;
+    --panel-2: #fff4c7;
+    --line: #f0d47e;
+    --honey: #f7c51e;
+    --amber: #e9a514;
+    --honey-g: linear-gradient(160deg, #ffec70 0%, #fcd630 55%, #f6bd1e 100%);
+    --right-bg: #fff1b0;
+    --chip: #fdeaa0;
+    --case: #fff8dc;
+  }
+  html, body { background: #f9e76c; }
+  body::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23e9a63a' stroke-opacity='.55' stroke-width='3'/%3E%3C/svg%3E"); background-size: 56px 100px; z-index: 0; }
+  .sunflowers { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .sunflowers svg { filter: drop-shadow(0 8px 14px rgba(140,85,0,.22)); }
+  .sf-left { position: absolute; left: 0; bottom: 0; width: min(34vw, 340px); height: auto; }
+  .sf-right { position: absolute; right: 0; top: 0; width: min(22vw, 230px); height: auto; transform: rotate(180deg); }
+  @media (max-width: 720px) { .sf-left { width: 170px; } .sf-right { width: 120px; opacity: .9; } }
+  .wrap { z-index: 1; }
+  .card, .tabs, .fc-face { background: var(--panel); border-color: var(--line); box-shadow: 0 10px 24px rgba(150,95,10,.14); }
+  .fc-back { background: #fff6d2; }
+  .option { background: var(--panel-2); }
+  .option:hover:not(:disabled) { background: #ffe98a; border-color: var(--amber); }
+  .option.correct { background: var(--ok-bg); }
+  .option.wrong { background: var(--wrong-bg); }
+  .explanation { background: #fff6d2; }
+  .btn { background: var(--panel); border-color: var(--line); }
+  .btn.primary { background: var(--honey-g); border-color: #ecb21c; color: #3a2405; }
+  .tab.on { background: linear-gradient(160deg, #6b4316, #4a2a0e); border-color: #4a2a0e; color: #ffe9a6; box-shadow: 0 4px 10px rgba(74,42,14,.3); }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(160deg, #ffe55a, #f2b416); }
+  .progress-track { background: rgba(255,251,230,.7); }
+  .hex { background: #ecb52e; }
+  .hex-in { background: #fff7cf; }
+  .hex:hover .hex-in { background: #ffef9c; }
+  .hex.on { background: #d9940c; }
+  .hex.on .hex-in { background: var(--honey-g); }
+  .formula, th, td:first-child, th:first-child { background: #fdefb8; }
+  .jump { background: var(--panel); }
+  footer, .fc-bar, #cards-screen > .hint { color: #5b3c10; }
+  .fc-bar b { color: #2a1d08; }
   [hidden] { display: none !important; }
 
   @media (max-width: 560px) {
@@ -175,19 +365,66 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="honeyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9c94e"/><stop offset=".6" stop-color="#eda51a"/><stop offset="1" stop-color="#d88a08"/></linearGradient>
+    <clipPath id="beeBody"><ellipse cx="34" cy="30" rx="18" ry="12"/></clipPath>
+    <symbol id="bee" viewBox="0 0 64 48">
+      <ellipse cx="27" cy="13" rx="9" ry="13" transform="rotate(-28 27 13)" fill="#ffffff" fill-opacity=".8" stroke="#cdb894" stroke-width="1.2"/>
+      <ellipse cx="39" cy="13" rx="9" ry="13" transform="rotate(26 39 13)" fill="#ffffff" fill-opacity=".8" stroke="#cdb894" stroke-width="1.2"/>
+      <ellipse cx="34" cy="30" rx="18" ry="12" fill="url(#honeyG)"/>
+      <g clip-path="url(#beeBody)" fill="#1a141a"><rect x="27" y="16" width="5" height="28"/><rect x="37" y="16" width="5" height="28"/><rect x="47" y="16" width="6" height="28"/></g>
+      <ellipse cx="34" cy="30" rx="18" ry="12" fill="none" stroke="#1a141a" stroke-width="2"/>
+      <path d="M51.5 29 l7 1 l-7 2.6z" fill="#1a141a"/>
+      <circle cx="16" cy="28" r="9" fill="#1a141a"/>
+      <circle cx="13" cy="26" r="2.2" fill="#fff"/>
+      <path d="M13 20 q-4 -8 -9 -9 M18 19.5 q1 -9 -2 -13" fill="none" stroke="#1a141a" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="4" cy="11" r="1.8" fill="#1a141a"/><circle cx="16" cy="6.5" r="1.8" fill="#1a141a"/>
+    </symbol>
+<radialGradient id="pF" cx="0" cy="0" r="46" gradientUnits="userSpaceOnUse"><stop offset=".32" stop-color="#e8940a"/><stop offset=".5" stop-color="#f9b916"/><stop offset=".8" stop-color="#ffcf33"/><stop offset="1" stop-color="#ffe070"/></radialGradient>
+<radialGradient id="pB" cx="0" cy="0" r="50" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#c97a04"/><stop offset=".6" stop-color="#eba10f"/><stop offset="1" stop-color="#f9c22a"/></radialGradient>
+<radialGradient id="cG" cx="0" cy="0" r="18" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1e0e04"/><stop offset=".55" stop-color="#3d1f08"/><stop offset=".85" stop-color="#6b3a10"/><stop offset="1" stop-color="#9a5a18"/></radialGradient>
+<filter id="pS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#8a5200" flood-opacity=".35"/></filter>
+<radialGradient id="cHi" cx="-5" cy="-6" r="16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><symbol id="sunflower" viewBox="-60 -60 120 120"><path d="M-2.8,-15.0 C-8.4,-27.4 -5.6,-45.4 -0.0,-50.3 C5.6,-45.4 8.4,-27.4 2.8,-15.0Z" transform="rotate(4.1)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.5,-27.1 -8.8,-44.7 -2.4,-49.6 C3.9,-44.7 9.5,-27.1 3.2,-15.0Z" transform="rotate(16.7)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.8,-27.5 -4.3,-45.8 1.6,-50.9 C7.4,-45.8 8.8,-27.5 2.9,-15.0Z" transform="rotate(29.2)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.1,-15.0 C-9.4,-26.6 -7.9,-43.5 -1.6,-48.1 C4.6,-43.5 9.4,-26.6 3.1,-15.0Z" transform="rotate(44.0)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.6,-15.0 C-7.9,-27.7 -8.1,-46.2 -2.8,-51.3 C2.4,-46.2 7.9,-27.7 2.6,-15.0Z" transform="rotate(64.7)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.7,-27.8 -7.5,-46.5 -1.7,-51.6 C4.1,-46.5 8.7,-27.8 2.9,-15.0Z" transform="rotate(77.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.3,-25.6 -5.9,-41.0 -0.4,-45.2 C5.2,-41.0 8.3,-25.6 2.8,-15.0Z" transform="rotate(91.5)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.4,-26.1 -7.3,-42.2 -1.7,-46.6 C3.9,-42.2 8.4,-26.1 2.8,-15.0Z" transform="rotate(107.0)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.6,-15.0 C-7.9,-26.2 -3.3,-42.5 2.0,-47.0 C7.3,-42.5 7.9,-26.2 2.6,-15.0Z" transform="rotate(121.8)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.3,-27.1 -2.6,-44.7 3.0,-49.5 C8.5,-44.7 8.3,-27.1 2.8,-15.0Z" transform="rotate(137.4)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.6,-25.8 -4.4,-41.5 1.3,-45.8 C7.0,-41.5 8.6,-25.8 2.9,-15.0Z" transform="rotate(154.2)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.8,-27.8 -3.9,-46.4 2.0,-51.6 C7.8,-46.4 8.8,-27.8 2.9,-15.0Z" transform="rotate(168.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-9.1,-26.2 -3.8,-42.6 2.3,-47.1 C8.4,-42.6 9.1,-26.2 3.0,-15.0Z" transform="rotate(183.0)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-9.1,-26.7 -8.9,-43.8 -2.8,-48.5 C3.3,-43.8 9.1,-26.7 3.0,-15.0Z" transform="rotate(199.1)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.7,-27.5 -7.8,-45.6 -2.0,-50.6 C3.9,-45.6 8.7,-27.5 2.9,-15.0Z" transform="rotate(210.5)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.1,-15.0 C-9.3,-27.2 -6.9,-45.0 -0.8,-49.9 C5.4,-45.0 9.3,-27.2 3.1,-15.0Z" transform="rotate(227.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.5,-26.7 -6.2,-43.9 0.1,-48.6 C6.5,-43.9 9.5,-26.7 3.2,-15.0Z" transform="rotate(241.6)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.6,-15.0 C-7.9,-26.7 -8.0,-43.7 -2.7,-48.4 C2.6,-43.7 7.9,-26.7 2.6,-15.0Z" transform="rotate(256.4)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-9.1,-27.9 -6.7,-46.7 -0.6,-51.9 C5.4,-46.7 9.1,-27.9 3.0,-15.0Z" transform="rotate(273.2)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.3,-15.0 C-9.9,-26.7 -5.0,-43.8 1.6,-48.5 C8.2,-43.8 9.9,-26.7 3.3,-15.0Z" transform="rotate(285.0)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.4,-27.6 -5.5,-46.0 0.1,-51.0 C5.7,-46.0 8.4,-27.6 2.8,-15.0Z" transform="rotate(302.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.8,-26.9 -7.3,-44.3 -1.4,-49.0 C4.5,-44.3 8.8,-26.9 2.9,-15.0Z" transform="rotate(319.7)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.6,-15.0 C-7.9,-27.8 -3.6,-46.6 1.7,-51.7 C7.0,-46.6 7.9,-27.8 2.6,-15.0Z" transform="rotate(332.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.1,-15.0 C-9.4,-27.7 -4.4,-46.1 1.9,-51.2 C8.1,-46.1 9.4,-27.7 3.1,-15.0Z" transform="rotate(348.9)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><g filter="url(#pS)"><g transform="rotate(9.7)"><path d="M-2.7,-15.0 C-8.2,-24.6 -8.5,-38.5 -3.1,-42.4 C2.3,-38.5 8.2,-24.6 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.2,-28.7 -2.5,-38.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(29.6)"><path d="M-2.6,-15.0 C-7.7,-24.6 -5.1,-38.6 0.0,-42.4 C5.2,-38.6 7.7,-24.6 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.0,-28.7 0.0,-38.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(43.7)"><path d="M-2.7,-15.0 C-8.0,-24.1 -5.1,-37.5 0.3,-41.1 C5.6,-37.5 8.0,-24.1 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.1,-28.1 0.2,-37.2" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(61.9)"><path d="M-2.7,-15.0 C-8.2,-24.7 -8.8,-38.8 -3.3,-42.7 C2.2,-38.8 8.2,-24.7 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.3,-28.8 -2.6,-38.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(75.9)"><path d="M-2.8,-15.0 C-8.5,-23.8 -3.1,-36.6 2.5,-40.1 C8.2,-36.6 8.5,-23.8 2.8,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q1.0,-27.5 2.0,-36.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(97.6)"><path d="M-3.0,-15.0 C-8.9,-25.1 -7.6,-39.8 -1.7,-43.8 C4.2,-39.8 8.9,-25.1 3.0,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.7,-29.4 -1.4,-39.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(115.1)"><path d="M-2.5,-15.0 C-7.5,-24.8 -8.4,-39.1 -3.4,-43.0 C1.6,-39.1 7.5,-24.8 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.4,-29.0 -2.7,-38.8" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(125.6)"><path d="M-2.6,-15.0 C-7.8,-25.0 -7.9,-39.5 -2.7,-43.5 C2.5,-39.5 7.8,-25.0 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.1,-29.3 -2.2,-39.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(147.7)"><path d="M-2.5,-15.0 C-7.5,-24.1 -7.4,-37.4 -2.4,-41.1 C2.6,-37.4 7.5,-24.1 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.0,-28.0 -1.9,-37.2" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(164.0)"><path d="M-2.6,-15.0 C-7.9,-23.8 -3.8,-36.5 1.5,-40.0 C6.7,-36.5 7.9,-23.8 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.6,-27.5 1.2,-36.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(180.6)"><path d="M-2.7,-15.0 C-8.2,-24.1 -8.8,-37.3 -3.3,-40.9 C2.2,-37.3 8.2,-24.1 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.3,-28.0 -2.7,-37.0" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(197.2)"><path d="M-2.6,-15.0 C-7.7,-24.3 -7.9,-37.8 -2.7,-41.5 C2.4,-37.8 7.7,-24.3 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.1,-28.3 -2.2,-37.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(218.4)"><path d="M-2.6,-15.0 C-7.7,-24.5 -4.4,-38.3 0.7,-42.1 C5.9,-38.3 7.7,-24.5 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.3,-28.5 0.6,-38.0" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(234.9)"><path d="M-2.5,-15.0 C-7.4,-23.4 -7.4,-35.7 -2.5,-39.1 C2.4,-35.7 7.4,-23.4 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.0,-27.1 -2.0,-35.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(251.3)"><path d="M-2.9,-15.0 C-8.7,-23.7 -4.5,-36.5 1.2,-40.0 C7.0,-36.5 8.7,-23.7 2.9,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.5,-27.5 1.0,-36.2" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(267.0)"><path d="M-3.1,-15.0 C-9.2,-23.9 -4.0,-36.8 2.1,-40.3 C8.2,-36.8 9.2,-23.9 3.1,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.8,-27.7 1.7,-36.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(283.9)"><path d="M-2.9,-15.0 C-8.6,-23.9 -6.5,-36.8 -0.7,-40.3 C5.0,-36.8 8.6,-23.9 2.9,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.3,-27.7 -0.6,-36.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(301.6)"><path d="M-2.8,-15.0 C-8.5,-24.1 -8.8,-37.3 -3.1,-40.9 C2.6,-37.3 8.5,-24.1 2.8,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.2,-28.0 -2.5,-37.0" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(316.5)"><path d="M-3.0,-15.0 C-9.0,-25.4 -7.4,-40.6 -1.4,-44.8 C4.6,-40.6 9.0,-25.4 3.0,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.5,-29.9 -1.1,-40.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(338.1)"><path d="M-3.0,-15.0 C-9.1,-24.1 -4.4,-37.2 1.7,-40.9 C7.8,-37.2 9.1,-24.1 3.0,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.7,-27.9 1.4,-37.0" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(351.7)"><path d="M-2.5,-15.0 C-7.4,-23.9 -2.3,-36.9 2.7,-40.5 C7.6,-36.9 7.4,-23.9 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q1.1,-27.8 2.1,-36.7" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g></g><circle r="20" fill="#7a4210" filter="url(#pS)"/><circle r="18" fill="url(#cG)"/><circle cx="-0.83" cy="0.76" r="0.59" fill="#2a1406"/><circle cx="0.14" cy="-1.58" r="0.60" fill="#2a1406"/><circle cx="1.18" cy="1.54" r="0.61" fill="#2a1406"/><circle cx="-2.21" cy="-0.39" r="0.62" fill="#2a1406"/><circle cx="2.11" cy="-1.34" r="0.63" fill="#2a1406"/><circle cx="-0.71" cy="2.65" r="0.64" fill="#2a1406"/><circle cx="-1.37" cy="-2.63" r="0.64" fill="#2a1406"/><circle cx="2.98" cy="1.09" r="0.65" fill="#2a1406"/><circle cx="-3.11" cy="1.28" r="0.66" fill="#2a1406"/><circle cx="1.50" cy="-3.21" r="0.66" fill="#2a1406"/><circle cx="1.11" cy="3.54" r="0.67" fill="#2a1406"/><circle cx="-3.36" cy="-1.95" r="0.67" fill="#2a1406"/><circle cx="3.94" cy="-0.87" r="0.68" fill="#2a1406"/><circle cx="-2.41" cy="3.43" r="0.68" fill="#2a1406"/><circle cx="-0.56" cy="-4.30" r="0.69" fill="#2a1406"/><circle cx="3.43" cy="2.89" r="0.69" fill="#2a1406"/><circle cx="-4.61" cy="0.19" r="0.70" fill="#2a1406"/><circle cx="3.37" cy="-3.35" r="0.70" fill="#2a1406"/><circle cx="-0.23" cy="4.88" r="0.71" fill="#2a1406"/><circle cx="-3.21" cy="-3.85" r="0.71" fill="#2a1406"/><circle cx="5.09" cy="0.68" r="0.71" fill="#2a1406"/><circle cx="-4.31" cy="3.00" r="0.72" fill="#2a1406"/><circle cx="1.18" cy="-5.24" r="0.72" fill="#2a1406"/><circle cx="2.73" cy="4.76" r="0.72" fill="#2a1406"/><circle cx="-5.33" cy="-1.70" r="0.73" fill="#2a1406"/><circle cx="5.18" cy="-2.39" r="0.73" fill="#2a1406"/><circle cx="-2.25" cy="5.37" r="0.74" fill="#2a1406"/><circle cx="-2.01" cy="-5.58" r="0.74" fill="#2a1406"/><circle cx="5.34" cy="2.81" r="0.74" fill="#2a1406"/><circle cx="-5.93" cy="1.56" r="0.75" fill="#2a1406"/><circle cx="3.37" cy="-5.24" r="0.75" fill="#2a1406"/><circle cx="1.07" cy="6.24" r="0.75" fill="#2a1406"/><circle cx="-5.09" cy="-3.94" r="0.75" fill="#2a1406"/><circle cx="6.51" cy="-0.54" r="0.76" fill="#2a1406"/><circle cx="-4.50" cy="4.86" r="0.76" fill="#2a1406"/><circle cx="0.03" cy="-6.72" r="0.76" fill="#2a1406"/><circle cx="4.58" cy="5.05" r="0.77" fill="#2a1406"/><circle cx="-6.87" cy="-0.64" r="0.77" fill="#2a1406"/><circle cx="5.57" cy="-4.23" r="0.77" fill="#2a1406"/><circle cx="-1.27" cy="6.97" r="0.78" fill="#2a1406"/><circle cx="-3.82" cy="-6.07" r="0.78" fill="#2a1406"/><circle cx="7.00" cy="1.92" r="0.78" fill="#2a1406"/><circle cx="-6.53" cy="3.35" r="0.78" fill="#2a1406"/><circle cx="2.58" cy="-6.97" r="0.79" fill="#2a1406"/><circle cx="2.83" cy="6.96" r="0.79" fill="#2a1406"/><circle cx="-6.86" cy="-3.25" r="0.79" fill="#2a1406"/><circle cx="7.34" cy="-2.26" r="0.79" fill="#2a1406"/><circle cx="-3.92" cy="6.69" r="0.80" fill="#2a1406"/><circle cx="-1.64" cy="-7.67" r="0.80" fill="#5a300c"/><circle cx="6.46" cy="4.59" r="0.80" fill="#5a300c"/><circle cx="-7.94" cy="0.99" r="0.80" fill="#5a300c"/><circle cx="5.24" cy="-6.15" r="0.81" fill="#5a300c"/><circle cx="0.30" cy="8.15" r="0.81" fill="#5a300c"/><circle cx="-5.78" cy="-5.86" r="0.81" fill="#5a300c"/><circle cx="8.30" cy="0.43" r="0.81" fill="#5a300c"/><circle cx="-6.46" cy="5.34" r="0.82" fill="#5a300c"/><circle cx="1.17" cy="-8.37" r="0.82" fill="#5a300c"/><circle cx="4.84" cy="7.03" r="0.82" fill="#5a300c"/><circle cx="-8.38" cy="-1.93" r="0.82" fill="#5a300c"/><circle cx="7.55" cy="-4.27" r="0.83" fill="#5a300c"/><circle cx="-2.70" cy="8.32" r="0.83" fill="#5a300c"/><circle cx="-3.66" cy="-8.02" r="0.83" fill="#5a300c"/><circle cx="8.18" cy="3.47" r="0.83" fill="#5a300c"/><circle cx="-8.45" cy="2.99" r="0.83" fill="#5a300c"/><circle cx="4.24" cy="-7.97" r="0.84" fill="#5a300c"/><circle cx="2.27" cy="8.81" r="0.84" fill="#5a300c"/><circle cx="-7.69" cy="-5.00" r="0.84" fill="#5a300c"/><circle cx="9.11" cy="-1.52" r="0.84" fill="#5a300c"/><circle cx="-5.73" cy="7.33" r="0.85" fill="#5a300c"/><circle cx="-0.73" cy="-9.34" r="0.85" fill="#5a300c"/><circle cx="6.89" cy="6.44" r="0.85" fill="#5a300c"/><circle cx="-9.50" cy="-0.10" r="0.85" fill="#5a300c"/><circle cx="7.12" cy="-6.39" r="0.85" fill="#5a300c"/><circle cx="-0.94" cy="9.59" r="0.86" fill="#5a300c"/><circle cx="-5.82" cy="-7.76" r="0.86" fill="#5a300c"/><circle cx="9.60" cy="1.80" r="0.86" fill="#5a300c"/><circle cx="-8.35" cy="5.19" r="0.86" fill="#5a300c"/><circle cx="2.66" cy="-9.53" r="0.86" fill="#5a300c"/><circle cx="4.50" cy="8.88" r="0.87" fill="#5a300c"/><circle cx="-9.37" cy="-3.53" r="0.87" fill="#5a300c"/><circle cx="9.36" cy="-3.75" r="0.87" fill="#5a300c"/><circle cx="-4.39" cy="9.14" r="0.87" fill="#5a300c"/><circle cx="-2.96" cy="-9.77" r="0.87" fill="#5a300c"/><circle cx="8.83" cy="5.24" r="0.88" fill="#5a300c"/><circle cx="-10.11" cy="2.12" r="0.88" fill="#5a300c"/><circle cx="6.06" cy="-8.44" r="0.88" fill="#5a300c"/><circle cx="1.24" cy="10.37" r="0.88" fill="#5a300c"/><circle cx="-7.96" cy="-6.85" r="0.88" fill="#5a300c"/><circle cx="10.56" cy="-0.33" r="0.89" fill="#5a300c"/><circle cx="-7.61" cy="7.42" r="0.89" fill="#5a300c"/><circle cx="0.60" cy="-10.67" r="0.89" fill="#5a300c"/><circle cx="6.80" cy="8.32" r="0.89" fill="#5a300c"/><circle cx="-10.69" cy="-1.55" r="0.89" fill="#5a300c"/><circle cx="8.98" cy="-6.11" r="0.90" fill="#5a300c"/><circle cx="-2.50" cy="10.63" r="0.90" fill="#5a300c"/><circle cx="-5.36" cy="-9.58" r="0.90" fill="#5a300c"/><circle cx="10.47" cy="3.46" r="0.90" fill="#5a300c"/><circle cx="-10.11" cy="4.55" r="0.90" fill="#5a300c"/><circle cx="4.41" cy="-10.24" r="0.90" fill="#5a300c"/><circle cx="3.68" cy="10.58" r="0.91" fill="#5a300c"/><circle cx="-9.91" cy="-5.34" r="0.91" fill="#5a300c"/><circle cx="10.97" cy="-2.77" r="0.91" fill="#5a300c"/><circle cx="-6.24" cy="9.50" r="0.91" fill="#5a300c"/><circle cx="-1.82" cy="-11.28" r="0.91" fill="#5a300c"/><circle cx="9.00" cy="7.12" r="0.91" fill="#5a300c"/><circle cx="-11.50" cy="0.83" r="0.92" fill="#5a300c"/><circle cx="7.95" cy="-8.42" r="0.92" fill="#5a300c"/><circle cx="-0.18" cy="11.64" r="0.92" fill="#5a300c"/><circle cx="-7.77" cy="-8.74" r="0.92" fill="#5a300c"/><circle cx="11.68" cy="1.20" r="0.92" fill="#5a300c"/><circle cx="-9.47" cy="7.04" r="0.93" fill="#5a300c"/><circle cx="2.24" cy="-11.64" r="0.93" fill="#5a300c"/><circle cx="6.24" cy="10.14" r="0.93" fill="#5a300c"/><circle cx="-11.50" cy="-3.28" r="0.93" fill="#5a300c"/><circle cx="10.74" cy="-5.37" r="0.93" fill="#5a300c"/><circle cx="-4.31" cy="11.27" r="0.93" fill="#5a300c"/><circle cx="-4.45" cy="-11.27" r="0.94" fill="#5a300c"/><circle cx="10.94" cy="5.32" r="0.94" fill="#5a300c"/><circle cx="-11.71" cy="3.48" r="0.94" fill="#5a300c"/><circle cx="6.31" cy="-10.52" r="0.94" fill="#5a300c"/><circle cx="2.46" cy="12.07" r="0.94" fill="#5a300c"/><circle cx="-10.01" cy="-7.27" r="0.94" fill="#5a300c"/><circle cx="12.34" cy="-1.41" r="0.94" fill="#5a300c"/><circle cx="-8.18" cy="9.41" r="0.95" fill="#5a300c"/><circle cx="-0.33" cy="-12.52" r="0.95" fill="#5a300c"/><circle cx="8.73" cy="9.04" r="0.95" fill="#5a300c"/><circle cx="-12.60" cy="-0.77" r="0.95" fill="#5a300c"/><circle cx="9.85" cy="-7.97" r="0.95" fill="#5a300c"/><circle cx="-1.89" cy="12.58" r="0.95" fill="#5a300c"/><circle cx="-7.13" cy="-10.59" r="0.96" fill="#5a300c"/><circle cx="12.46" cy="3.00" r="0.96" fill="#5a300c"/><circle cx="-11.26" cy="6.23" r="0.96" fill="#5a300c"/><circle cx="4.11" cy="-12.24" r="0.96" fill="#5a300c"/><circle cx="5.26" cy="11.85" r="0.96" fill="#5a300c"/><circle cx="-11.93" cy="-5.21" r="0.96" fill="#b06a1c"/><circle cx="12.36" cy="-4.23" r="0.97" fill="#b06a1c"/><circle cx="-6.27" cy="11.51" r="0.97" fill="#b06a1c"/><circle cx="-3.16" cy="-12.77" r="0.97" fill="#b06a1c"/><circle cx="11.00" cy="7.31" r="0.97" fill="#b06a1c"/><circle cx="-13.09" cy="2.05" r="0.97" fill="#b06a1c"/><circle cx="8.30" cy="-10.39" r="0.97" fill="#b06a1c"/><circle cx="0.90" cy="13.32" r="0.97" fill="#b06a1c"/><circle cx="-9.69" cy="-9.24" r="0.98" fill="#b06a1c"/><circle cx="13.44" cy="0.27" r="0.98" fill="#b06a1c"/><circle cx="-10.13" cy="8.91" r="0.98" fill="#b06a1c"/><circle cx="1.45" cy="-13.45" r="0.98" fill="#b06a1c"/><circle cx="8.04" cy="10.94" r="0.98" fill="#b06a1c"/><circle cx="-13.37" cy="-2.64" r="0.98" fill="#b06a1c"/><circle cx="11.68" cy="-7.10" r="0.98" fill="#b06a1c"/><circle cx="-3.83" cy="13.17" r="0.99" fill="#b06a1c"/><circle cx="-6.10" cy="-12.34" r="0.99" fill="#b06a1c"/><circle cx="12.87" cy="5.00" r="0.99" fill="#b06a1c"/><circle cx="-12.91" cy="5.03" r="0.99" fill="#b06a1c"/><circle cx="6.14" cy="-12.47" r="0.99" fill="#b06a1c"/><circle cx="3.90" cy="13.39" r="0.99" fill="#b06a1c"/><circle cx="-11.96" cy="-7.26" r="0.99" fill="#b06a1c"/><circle cx="13.76" cy="-2.74" r="1.00" fill="#b06a1c"/><circle cx="-8.33" cy="11.35" r="1.00" fill="#b06a1c"/><circle cx="-1.53" cy="-14.04" r="1.00" fill="#b06a1c"/><circle cx="10.65" cy="9.35" r="1.00" fill="#b06a1c"/><circle cx="-14.21" cy="0.30" r="1.00" fill="#b06a1c"/><circle cx="10.31" cy="-9.85" r="1.00" fill="#b06a1c"/><circle cx="-0.95" cy="14.27" r="1.00" fill="#b06a1c"/><circle cx="-8.97" cy="-11.20" r="1.01" fill="#b06a1c"/><circle cx="14.22" cy="2.21" r="1.01" fill="#b06a1c"/><circle cx="-12.01" cy="8.00" r="1.01" fill="#b06a1c"/><circle cx="3.46" cy="-14.05" r="1.01" fill="#b06a1c"/><circle cx="6.96" cy="12.74" r="1.01" fill="#b06a1c"/><circle cx="-13.78" cy="-4.70" r="1.01" fill="#b06a1c"/><circle cx="13.38" cy="-5.86" r="1.01" fill="#b06a1c"/><circle cx="-5.93" cy="13.39" r="1.02" fill="#b06a1c"/><circle cx="-4.69" cy="-13.92" r="1.02" fill="#b06a1c"/><circle cx="12.90" cy="7.12" r="1.02" fill="#b06a1c"/><circle cx="-14.36" cy="3.48" r="1.02" fill="#b06a1c"/><circle cx="8.26" cy="-12.30" r="1.02" fill="#b06a1c"/><circle cx="2.22" cy="14.69" r="1.02" fill="#b06a1c"/><circle cx="-11.59" cy="-9.36" r="1.02" fill="#b06a1c"/><circle cx="14.91" cy="-0.93" r="1.03" fill="#b06a1c"/><circle cx="-10.40" cy="10.79" r="1.03" fill="#b06a1c"/><circle cx="0.38" cy="-15.02" r="1.03" fill="#b06a1c"/><circle cx="9.90" cy="11.36" r="1.03" fill="#b06a1c"/><circle cx="-15.01" cy="-1.70" r="1.03" fill="#b06a1c"/><circle cx="12.25" cy="-8.91" r="1.03" fill="#b06a1c"/><circle cx="-3.02" cy="14.89" r="1.03" fill="#b06a1c"/><circle cx="-7.85" cy="-13.06" r="1.03" fill="#b06a1c"/><circle cx="14.65" cy="4.34" r="1.04" fill="#b06a1c"/><circle cx="-13.77" cy="6.71" r="1.04" fill="#b06a1c"/><circle cx="5.63" cy="-14.29" r="1.04" fill="#b06a1c"/><circle cx="5.51" cy="14.38" r="1.04" fill="#b06a1c"/><circle cx="-13.81" cy="-6.89" r="1.04" fill="#b06a1c"/><circle cx="14.88" cy="-4.26" r="1.04" fill="#b06a1c"/><circle cx="-8.12" cy="13.23" r="1.04" fill="#b06a1c"/><circle cx="-2.96" cy="-15.28" r="1.04" fill="#b06a1c"/><circle cx="12.53" cy="9.29" r="1.05" fill="#b06a1c"/><circle cx="-15.56" cy="1.62" r="1.05" fill="#b06a1c"/><circle cx="10.40" cy="-11.73" r="1.05" fill="#b06a1c"/><circle cx="0.25" cy="15.72" r="1.05" fill="#b06a1c"/><circle cx="-10.83" cy="-11.45" r="1.05" fill="#b06a1c"/><circle cx="15.76" cy="1.13" r="1.05" fill="#b06a1c"/><circle cx="-12.41" cy="9.84" r="1.05" fill="#b06a1c"/><circle cx="2.51" cy="-15.68" r="1.05" fill="#b06a1c"/><circle cx="8.76" cy="13.29" r="1.06" fill="#b06a1c"/><circle cx="-15.48" cy="-3.89" r="1.06" fill="#b06a1c"/><circle cx="14.08" cy="-7.60" r="1.06" fill="#b06a1c"/><circle cx="-5.26" cy="15.15" r="1.06" fill="#b06a1c"/><circle cx="-6.37" cy="-14.76" r="1.06" fill="#b06a1c"/><circle cx="14.70" cy="6.59" r="1.06" fill="#b06a1c"/><circle cx="-15.33" cy="5.08" r="1.06" fill="#b06a1c"/><circle cx="7.89" cy="-14.14" r="1.06" fill="#b06a1c"/><circle cx="3.74" cy="15.79" r="1.07" fill="#b06a1c"/><circle cx="-13.46" cy="-9.14" r="1.07" fill="#b06a1c"/><circle cx="16.14" cy="-2.36" r="1.07" fill="#b06a1c"/><circle cx="-10.33" cy="12.67" r="1.07" fill="#b06a1c"/><circle cx="-0.94" cy="-16.36" r="1.07" fill="#b06a1c"/><circle cx="11.77" cy="11.45" r="1.07" fill="#b06a1c"/><circle cx="-16.45" cy="-0.50" r="1.07" fill="#b06a1c"/><circle cx="12.50" cy="-10.77" r="1.07" fill="#b06a1c"/><circle cx="-1.94" cy="16.42" r="1.08" fill="#b06a1c"/><circle cx="-9.68" cy="-13.45" r="1.08" fill="#b06a1c"/><circle cx="16.26" cy="3.39" r="1.08" fill="#b06a1c"/><circle cx="-14.31" cy="8.51" r="1.08" fill="#b06a1c"/><circle cx="4.82" cy="-15.98" r="1.08" fill="#b06a1c"/><circle cx="7.26" cy="15.07" r="1.08" fill="#b06a1c"/><circle cx="-15.56" cy="-6.22" r="1.08" fill="#b06a1c"/><circle cx="15.72" cy="-5.94" r="1.08" fill="#b06a1c"/><circle cx="-7.59" cy="15.03" r="1.09" fill="#b06a1c"/><circle cx="-4.56" cy="-16.25" r="1.09" fill="#b06a1c"/><circle cx="14.37" cy="8.92" r="1.09" fill="#b06a1c"/><circle cx="-16.66" cy="3.14" r="1.09" fill="#b06a1c"/><circle cx="10.18" cy="-13.59" r="1.09" fill="#b06a1c"/><circle cx="1.68" cy="16.94" r="1.09" fill="#b06a1c"/><circle cx="-12.71" cy="-11.38" r="1.09" fill="#b06a1c"/><circle cx="17.10" cy="-0.19" r="1.09" fill="#b06a1c"/><circle cx="-12.50" cy="11.71" r="1.09" fill="#b06a1c"/><circle cx="1.31" cy="-17.12" r="1.10" fill="#b06a1c"/><circle cx="10.62" cy="13.54" r="1.10" fill="#b06a1c"/><circle cx="-17.01" cy="-2.81" r="1.10" fill="#b06a1c"/><circle cx="14.48" cy="-9.43" r="1.10" fill="#b06a1c"/><circle r="18" fill="url(#cHi)"/></symbol><symbol id="sunflower2" viewBox="-60 -60 120 120"><path d="M-2.7,-15.0 C-8.0,-27.1 -5.1,-44.7 0.2,-49.6 C5.6,-44.7 8.0,-27.1 2.7,-15.0Z" transform="rotate(2.8)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-8.9,-25.6 -8.7,-41.1 -2.8,-45.4 C3.2,-41.1 8.9,-25.6 3.0,-15.0Z" transform="rotate(19.1)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.7,-15.0 C-8.1,-25.7 -5.8,-41.2 -0.5,-45.5 C4.9,-41.2 8.1,-25.7 2.7,-15.0Z" transform="rotate(34.5)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.3,-25.8 -4.8,-41.5 0.8,-45.9 C6.3,-41.5 8.3,-25.8 2.8,-15.0Z" transform="rotate(51.8)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.7,-26.9 -2.9,-44.3 2.9,-49.0 C8.7,-44.3 8.7,-26.9 2.9,-15.0Z" transform="rotate(67.5)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.5,-27.6 -7.8,-46.0 -2.1,-51.0 C3.5,-46.0 8.5,-27.6 2.8,-15.0Z" transform="rotate(77.1)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.6,-26.3 -8.3,-42.7 -1.9,-47.2 C4.5,-42.7 9.6,-26.3 3.2,-15.0Z" transform="rotate(92.6)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.7,-27.1 -5.5,-44.6 0.3,-49.5 C6.1,-44.6 8.7,-27.1 2.9,-15.0Z" transform="rotate(110.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.3,-25.6 -4.5,-41.2 1.1,-45.4 C6.6,-41.2 8.3,-25.6 2.8,-15.0Z" transform="rotate(122.2)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-9.1,-26.3 -6.4,-42.7 -0.3,-47.2 C5.8,-42.7 9.1,-26.3 3.0,-15.0Z" transform="rotate(139.4)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.1,-15.0 C-9.3,-27.4 -7.8,-45.6 -1.5,-50.6 C4.7,-45.6 9.3,-27.4 3.1,-15.0Z" transform="rotate(153.7)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.7,-26.8 -5.1,-44.0 1.4,-48.7 C7.9,-44.0 9.7,-26.8 3.2,-15.0Z" transform="rotate(170.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.7,-15.0 C-8.1,-27.9 -5.9,-46.7 -0.5,-51.9 C4.9,-46.7 8.1,-27.9 2.7,-15.0Z" transform="rotate(183.6)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-8.9,-25.9 -8.7,-41.7 -2.8,-46.1 C3.2,-41.7 8.9,-25.9 3.0,-15.0Z" transform="rotate(201.4)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-9.1,-27.4 -3.8,-45.4 2.3,-50.4 C8.3,-45.4 9.1,-27.4 3.0,-15.0Z" transform="rotate(215.9)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.0,-15.0 C-9.1,-27.2 -5.6,-45.0 0.5,-49.9 C6.6,-45.0 9.1,-27.2 3.0,-15.0Z" transform="rotate(228.7)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.3,-15.0 C-9.9,-27.6 -6.7,-45.9 -0.2,-50.9 C6.4,-45.9 9.9,-27.6 3.3,-15.0Z" transform="rotate(244.6)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.1,-15.0 C-9.3,-25.6 -5.3,-41.2 0.9,-45.4 C7.1,-41.2 9.3,-25.6 3.1,-15.0Z" transform="rotate(260.8)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.8,-15.0 C-8.5,-27.5 -6.3,-45.7 -0.7,-50.8 C5.0,-45.7 8.5,-27.5 2.8,-15.0Z" transform="rotate(277.8)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.8,-25.6 -7.9,-40.9 -2.0,-45.2 C3.9,-40.9 8.8,-25.6 2.9,-15.0Z" transform="rotate(290.9)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.5,-25.6 -8.5,-41.2 -2.2,-45.4 C4.1,-41.2 9.5,-25.6 3.2,-15.0Z" transform="rotate(302.6)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.7,-26.5 -9.0,-43.2 -2.5,-47.7 C4.0,-43.2 9.7,-26.5 3.2,-15.0Z" transform="rotate(318.3)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-3.2,-15.0 C-9.7,-26.8 -4.6,-44.1 1.9,-48.8 C8.4,-44.1 9.7,-26.8 3.2,-15.0Z" transform="rotate(334.6)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><path d="M-2.9,-15.0 C-8.7,-26.2 -6.7,-42.5 -0.8,-46.9 C5.0,-42.5 8.7,-26.2 2.9,-15.0Z" transform="rotate(352.0)" fill="url(#pB)" stroke="#c57806" stroke-opacity=".35" stroke-width=".5"/><g filter="url(#pS)"><g transform="rotate(15.4)"><path d="M-2.5,-15.0 C-7.6,-25.4 -7.4,-40.6 -2.3,-44.7 C2.8,-40.6 7.6,-25.4 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.9,-29.9 -1.8,-40.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(27.4)"><path d="M-2.8,-15.0 C-8.3,-23.9 -4.9,-36.8 0.6,-40.4 C6.1,-36.8 8.3,-23.9 2.8,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.2,-27.7 0.5,-36.6" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(44.7)"><path d="M-2.7,-15.0 C-8.1,-23.4 -6.3,-35.7 -0.9,-39.0 C4.5,-35.7 8.1,-23.4 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.4,-27.0 -0.7,-35.4" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(64.3)"><path d="M-2.9,-15.0 C-8.7,-25.4 -5.7,-40.6 0.1,-44.7 C5.9,-40.6 8.7,-25.4 2.9,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.0,-29.9 0.1,-40.3" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(81.9)"><path d="M-2.5,-15.0 C-7.5,-24.8 -2.2,-39.1 2.8,-43.1 C7.8,-39.1 7.5,-24.8 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q1.1,-29.0 2.2,-38.8" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(100.3)"><path d="M-3.0,-15.0 C-8.9,-25.2 -6.7,-40.2 -0.8,-44.2 C5.2,-40.2 8.9,-25.2 3.0,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.3,-29.6 -0.6,-39.9" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(114.4)"><path d="M-2.8,-15.0 C-8.5,-23.6 -8.8,-36.2 -3.1,-39.6 C2.6,-36.2 8.5,-23.6 2.8,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.2,-27.3 -2.5,-35.9" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(128.9)"><path d="M-2.6,-15.0 C-7.7,-23.8 -6.2,-36.7 -1.1,-40.3 C4.0,-36.7 7.7,-23.8 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.4,-27.6 -0.9,-36.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(145.9)"><path d="M-2.5,-15.0 C-7.6,-23.4 -7.9,-35.6 -2.8,-39.0 C2.3,-35.6 7.6,-23.4 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.1,-27.0 -2.2,-35.4" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(165.6)"><path d="M-3.0,-15.0 C-9.0,-23.5 -5.2,-35.8 0.8,-39.2 C6.8,-35.8 9.0,-23.5 3.0,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.3,-27.1 0.6,-35.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(181.0)"><path d="M-2.7,-15.0 C-8.0,-23.9 -6.3,-36.9 -1.0,-40.5 C4.4,-36.9 8.0,-23.9 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.4,-27.8 -0.8,-36.7" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(197.9)"><path d="M-3.1,-15.0 C-9.2,-25.2 -6.4,-40.0 -0.2,-44.1 C5.9,-40.0 9.2,-25.2 3.1,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.1,-29.5 -0.2,-39.7" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(217.9)"><path d="M-2.5,-15.0 C-7.5,-23.6 -6.1,-36.1 -1.1,-39.5 C3.9,-36.1 7.5,-23.6 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.4,-27.3 -0.9,-35.8" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(233.3)"><path d="M-2.6,-15.0 C-7.7,-25.1 -8.4,-39.9 -3.3,-44.0 C1.8,-39.9 7.7,-25.1 2.6,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.3,-29.5 -2.7,-39.6" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(256.0)"><path d="M-2.5,-15.0 C-7.6,-24.5 -4.8,-38.4 0.3,-42.2 C5.4,-38.4 7.6,-24.5 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q0.1,-28.6 0.2,-38.1" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(265.7)"><path d="M-3.1,-15.0 C-9.2,-24.5 -3.6,-38.4 2.5,-42.2 C8.7,-38.4 9.2,-24.5 3.1,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q1.0,-28.6 2.0,-38.1" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(288.2)"><path d="M-2.7,-15.0 C-8.0,-23.9 -7.7,-37.0 -2.3,-40.6 C3.0,-37.0 8.0,-23.9 2.7,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.9,-27.8 -1.9,-36.7" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(306.0)"><path d="M-2.9,-15.0 C-8.8,-24.5 -7.1,-38.4 -1.2,-42.2 C4.7,-38.4 8.8,-24.5 2.9,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.5,-28.6 -1.0,-38.1" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(318.7)"><path d="M-3.1,-15.0 C-9.2,-25.1 -3.7,-39.8 2.5,-43.9 C8.6,-39.8 9.2,-25.1 3.1,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q1.0,-29.4 2.0,-39.5" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(340.5)"><path d="M-2.9,-15.0 C-8.7,-25.1 -7.7,-39.9 -1.9,-43.9 C3.9,-39.9 8.7,-25.1 2.9,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-0.8,-29.5 -1.5,-39.6" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g><g transform="rotate(355.4)"><path d="M-2.5,-15.0 C-7.4,-24.1 -8.2,-37.5 -3.3,-41.1 C1.6,-37.5 7.4,-24.1 2.5,-15.0Z" fill="url(#pF)"/><path d="M0,-17 Q-1.3,-28.1 -2.6,-37.2" fill="none" stroke="#e09810" stroke-opacity=".45" stroke-width=".7"/></g></g><circle r="20" fill="#7a4210" filter="url(#pS)"/><circle r="18" fill="url(#cG)"/><circle cx="-0.83" cy="0.76" r="0.59" fill="#2a1406"/><circle cx="0.14" cy="-1.58" r="0.60" fill="#2a1406"/><circle cx="1.18" cy="1.54" r="0.61" fill="#2a1406"/><circle cx="-2.21" cy="-0.39" r="0.62" fill="#2a1406"/><circle cx="2.11" cy="-1.34" r="0.63" fill="#2a1406"/><circle cx="-0.71" cy="2.65" r="0.64" fill="#2a1406"/><circle cx="-1.37" cy="-2.63" r="0.64" fill="#2a1406"/><circle cx="2.98" cy="1.09" r="0.65" fill="#2a1406"/><circle cx="-3.11" cy="1.28" r="0.66" fill="#2a1406"/><circle cx="1.50" cy="-3.21" r="0.66" fill="#2a1406"/><circle cx="1.11" cy="3.54" r="0.67" fill="#2a1406"/><circle cx="-3.36" cy="-1.95" r="0.67" fill="#2a1406"/><circle cx="3.94" cy="-0.87" r="0.68" fill="#2a1406"/><circle cx="-2.41" cy="3.43" r="0.68" fill="#2a1406"/><circle cx="-0.56" cy="-4.30" r="0.69" fill="#2a1406"/><circle cx="3.43" cy="2.89" r="0.69" fill="#2a1406"/><circle cx="-4.61" cy="0.19" r="0.70" fill="#2a1406"/><circle cx="3.37" cy="-3.35" r="0.70" fill="#2a1406"/><circle cx="-0.23" cy="4.88" r="0.71" fill="#2a1406"/><circle cx="-3.21" cy="-3.85" r="0.71" fill="#2a1406"/><circle cx="5.09" cy="0.68" r="0.71" fill="#2a1406"/><circle cx="-4.31" cy="3.00" r="0.72" fill="#2a1406"/><circle cx="1.18" cy="-5.24" r="0.72" fill="#2a1406"/><circle cx="2.73" cy="4.76" r="0.72" fill="#2a1406"/><circle cx="-5.33" cy="-1.70" r="0.73" fill="#2a1406"/><circle cx="5.18" cy="-2.39" r="0.73" fill="#2a1406"/><circle cx="-2.25" cy="5.37" r="0.74" fill="#2a1406"/><circle cx="-2.01" cy="-5.58" r="0.74" fill="#2a1406"/><circle cx="5.34" cy="2.81" r="0.74" fill="#2a1406"/><circle cx="-5.93" cy="1.56" r="0.75" fill="#2a1406"/><circle cx="3.37" cy="-5.24" r="0.75" fill="#2a1406"/><circle cx="1.07" cy="6.24" r="0.75" fill="#2a1406"/><circle cx="-5.09" cy="-3.94" r="0.75" fill="#2a1406"/><circle cx="6.51" cy="-0.54" r="0.76" fill="#2a1406"/><circle cx="-4.50" cy="4.86" r="0.76" fill="#2a1406"/><circle cx="0.03" cy="-6.72" r="0.76" fill="#2a1406"/><circle cx="4.58" cy="5.05" r="0.77" fill="#2a1406"/><circle cx="-6.87" cy="-0.64" r="0.77" fill="#2a1406"/><circle cx="5.57" cy="-4.23" r="0.77" fill="#2a1406"/><circle cx="-1.27" cy="6.97" r="0.78" fill="#2a1406"/><circle cx="-3.82" cy="-6.07" r="0.78" fill="#2a1406"/><circle cx="7.00" cy="1.92" r="0.78" fill="#2a1406"/><circle cx="-6.53" cy="3.35" r="0.78" fill="#2a1406"/><circle cx="2.58" cy="-6.97" r="0.79" fill="#2a1406"/><circle cx="2.83" cy="6.96" r="0.79" fill="#2a1406"/><circle cx="-6.86" cy="-3.25" r="0.79" fill="#2a1406"/><circle cx="7.34" cy="-2.26" r="0.79" fill="#2a1406"/><circle cx="-3.92" cy="6.69" r="0.80" fill="#2a1406"/><circle cx="-1.64" cy="-7.67" r="0.80" fill="#5a300c"/><circle cx="6.46" cy="4.59" r="0.80" fill="#5a300c"/><circle cx="-7.94" cy="0.99" r="0.80" fill="#5a300c"/><circle cx="5.24" cy="-6.15" r="0.81" fill="#5a300c"/><circle cx="0.30" cy="8.15" r="0.81" fill="#5a300c"/><circle cx="-5.78" cy="-5.86" r="0.81" fill="#5a300c"/><circle cx="8.30" cy="0.43" r="0.81" fill="#5a300c"/><circle cx="-6.46" cy="5.34" r="0.82" fill="#5a300c"/><circle cx="1.17" cy="-8.37" r="0.82" fill="#5a300c"/><circle cx="4.84" cy="7.03" r="0.82" fill="#5a300c"/><circle cx="-8.38" cy="-1.93" r="0.82" fill="#5a300c"/><circle cx="7.55" cy="-4.27" r="0.83" fill="#5a300c"/><circle cx="-2.70" cy="8.32" r="0.83" fill="#5a300c"/><circle cx="-3.66" cy="-8.02" r="0.83" fill="#5a300c"/><circle cx="8.18" cy="3.47" r="0.83" fill="#5a300c"/><circle cx="-8.45" cy="2.99" r="0.83" fill="#5a300c"/><circle cx="4.24" cy="-7.97" r="0.84" fill="#5a300c"/><circle cx="2.27" cy="8.81" r="0.84" fill="#5a300c"/><circle cx="-7.69" cy="-5.00" r="0.84" fill="#5a300c"/><circle cx="9.11" cy="-1.52" r="0.84" fill="#5a300c"/><circle cx="-5.73" cy="7.33" r="0.85" fill="#5a300c"/><circle cx="-0.73" cy="-9.34" r="0.85" fill="#5a300c"/><circle cx="6.89" cy="6.44" r="0.85" fill="#5a300c"/><circle cx="-9.50" cy="-0.10" r="0.85" fill="#5a300c"/><circle cx="7.12" cy="-6.39" r="0.85" fill="#5a300c"/><circle cx="-0.94" cy="9.59" r="0.86" fill="#5a300c"/><circle cx="-5.82" cy="-7.76" r="0.86" fill="#5a300c"/><circle cx="9.60" cy="1.80" r="0.86" fill="#5a300c"/><circle cx="-8.35" cy="5.19" r="0.86" fill="#5a300c"/><circle cx="2.66" cy="-9.53" r="0.86" fill="#5a300c"/><circle cx="4.50" cy="8.88" r="0.87" fill="#5a300c"/><circle cx="-9.37" cy="-3.53" r="0.87" fill="#5a300c"/><circle cx="9.36" cy="-3.75" r="0.87" fill="#5a300c"/><circle cx="-4.39" cy="9.14" r="0.87" fill="#5a300c"/><circle cx="-2.96" cy="-9.77" r="0.87" fill="#5a300c"/><circle cx="8.83" cy="5.24" r="0.88" fill="#5a300c"/><circle cx="-10.11" cy="2.12" r="0.88" fill="#5a300c"/><circle cx="6.06" cy="-8.44" r="0.88" fill="#5a300c"/><circle cx="1.24" cy="10.37" r="0.88" fill="#5a300c"/><circle cx="-7.96" cy="-6.85" r="0.88" fill="#5a300c"/><circle cx="10.56" cy="-0.33" r="0.89" fill="#5a300c"/><circle cx="-7.61" cy="7.42" r="0.89" fill="#5a300c"/><circle cx="0.60" cy="-10.67" r="0.89" fill="#5a300c"/><circle cx="6.80" cy="8.32" r="0.89" fill="#5a300c"/><circle cx="-10.69" cy="-1.55" r="0.89" fill="#5a300c"/><circle cx="8.98" cy="-6.11" r="0.90" fill="#5a300c"/><circle cx="-2.50" cy="10.63" r="0.90" fill="#5a300c"/><circle cx="-5.36" cy="-9.58" r="0.90" fill="#5a300c"/><circle cx="10.47" cy="3.46" r="0.90" fill="#5a300c"/><circle cx="-10.11" cy="4.55" r="0.90" fill="#5a300c"/><circle cx="4.41" cy="-10.24" r="0.90" fill="#5a300c"/><circle cx="3.68" cy="10.58" r="0.91" fill="#5a300c"/><circle cx="-9.91" cy="-5.34" r="0.91" fill="#5a300c"/><circle cx="10.97" cy="-2.77" r="0.91" fill="#5a300c"/><circle cx="-6.24" cy="9.50" r="0.91" fill="#5a300c"/><circle cx="-1.82" cy="-11.28" r="0.91" fill="#5a300c"/><circle cx="9.00" cy="7.12" r="0.91" fill="#5a300c"/><circle cx="-11.50" cy="0.83" r="0.92" fill="#5a300c"/><circle cx="7.95" cy="-8.42" r="0.92" fill="#5a300c"/><circle cx="-0.18" cy="11.64" r="0.92" fill="#5a300c"/><circle cx="-7.77" cy="-8.74" r="0.92" fill="#5a300c"/><circle cx="11.68" cy="1.20" r="0.92" fill="#5a300c"/><circle cx="-9.47" cy="7.04" r="0.93" fill="#5a300c"/><circle cx="2.24" cy="-11.64" r="0.93" fill="#5a300c"/><circle cx="6.24" cy="10.14" r="0.93" fill="#5a300c"/><circle cx="-11.50" cy="-3.28" r="0.93" fill="#5a300c"/><circle cx="10.74" cy="-5.37" r="0.93" fill="#5a300c"/><circle cx="-4.31" cy="11.27" r="0.93" fill="#5a300c"/><circle cx="-4.45" cy="-11.27" r="0.94" fill="#5a300c"/><circle cx="10.94" cy="5.32" r="0.94" fill="#5a300c"/><circle cx="-11.71" cy="3.48" r="0.94" fill="#5a300c"/><circle cx="6.31" cy="-10.52" r="0.94" fill="#5a300c"/><circle cx="2.46" cy="12.07" r="0.94" fill="#5a300c"/><circle cx="-10.01" cy="-7.27" r="0.94" fill="#5a300c"/><circle cx="12.34" cy="-1.41" r="0.94" fill="#5a300c"/><circle cx="-8.18" cy="9.41" r="0.95" fill="#5a300c"/><circle cx="-0.33" cy="-12.52" r="0.95" fill="#5a300c"/><circle cx="8.73" cy="9.04" r="0.95" fill="#5a300c"/><circle cx="-12.60" cy="-0.77" r="0.95" fill="#5a300c"/><circle cx="9.85" cy="-7.97" r="0.95" fill="#5a300c"/><circle cx="-1.89" cy="12.58" r="0.95" fill="#5a300c"/><circle cx="-7.13" cy="-10.59" r="0.96" fill="#5a300c"/><circle cx="12.46" cy="3.00" r="0.96" fill="#5a300c"/><circle cx="-11.26" cy="6.23" r="0.96" fill="#5a300c"/><circle cx="4.11" cy="-12.24" r="0.96" fill="#5a300c"/><circle cx="5.26" cy="11.85" r="0.96" fill="#5a300c"/><circle cx="-11.93" cy="-5.21" r="0.96" fill="#b06a1c"/><circle cx="12.36" cy="-4.23" r="0.97" fill="#b06a1c"/><circle cx="-6.27" cy="11.51" r="0.97" fill="#b06a1c"/><circle cx="-3.16" cy="-12.77" r="0.97" fill="#b06a1c"/><circle cx="11.00" cy="7.31" r="0.97" fill="#b06a1c"/><circle cx="-13.09" cy="2.05" r="0.97" fill="#b06a1c"/><circle cx="8.30" cy="-10.39" r="0.97" fill="#b06a1c"/><circle cx="0.90" cy="13.32" r="0.97" fill="#b06a1c"/><circle cx="-9.69" cy="-9.24" r="0.98" fill="#b06a1c"/><circle cx="13.44" cy="0.27" r="0.98" fill="#b06a1c"/><circle cx="-10.13" cy="8.91" r="0.98" fill="#b06a1c"/><circle cx="1.45" cy="-13.45" r="0.98" fill="#b06a1c"/><circle cx="8.04" cy="10.94" r="0.98" fill="#b06a1c"/><circle cx="-13.37" cy="-2.64" r="0.98" fill="#b06a1c"/><circle cx="11.68" cy="-7.10" r="0.98" fill="#b06a1c"/><circle cx="-3.83" cy="13.17" r="0.99" fill="#b06a1c"/><circle cx="-6.10" cy="-12.34" r="0.99" fill="#b06a1c"/><circle cx="12.87" cy="5.00" r="0.99" fill="#b06a1c"/><circle cx="-12.91" cy="5.03" r="0.99" fill="#b06a1c"/><circle cx="6.14" cy="-12.47" r="0.99" fill="#b06a1c"/><circle cx="3.90" cy="13.39" r="0.99" fill="#b06a1c"/><circle cx="-11.96" cy="-7.26" r="0.99" fill="#b06a1c"/><circle cx="13.76" cy="-2.74" r="1.00" fill="#b06a1c"/><circle cx="-8.33" cy="11.35" r="1.00" fill="#b06a1c"/><circle cx="-1.53" cy="-14.04" r="1.00" fill="#b06a1c"/><circle cx="10.65" cy="9.35" r="1.00" fill="#b06a1c"/><circle cx="-14.21" cy="0.30" r="1.00" fill="#b06a1c"/><circle cx="10.31" cy="-9.85" r="1.00" fill="#b06a1c"/><circle cx="-0.95" cy="14.27" r="1.00" fill="#b06a1c"/><circle cx="-8.97" cy="-11.20" r="1.01" fill="#b06a1c"/><circle cx="14.22" cy="2.21" r="1.01" fill="#b06a1c"/><circle cx="-12.01" cy="8.00" r="1.01" fill="#b06a1c"/><circle cx="3.46" cy="-14.05" r="1.01" fill="#b06a1c"/><circle cx="6.96" cy="12.74" r="1.01" fill="#b06a1c"/><circle cx="-13.78" cy="-4.70" r="1.01" fill="#b06a1c"/><circle cx="13.38" cy="-5.86" r="1.01" fill="#b06a1c"/><circle cx="-5.93" cy="13.39" r="1.02" fill="#b06a1c"/><circle cx="-4.69" cy="-13.92" r="1.02" fill="#b06a1c"/><circle cx="12.90" cy="7.12" r="1.02" fill="#b06a1c"/><circle cx="-14.36" cy="3.48" r="1.02" fill="#b06a1c"/><circle cx="8.26" cy="-12.30" r="1.02" fill="#b06a1c"/><circle cx="2.22" cy="14.69" r="1.02" fill="#b06a1c"/><circle cx="-11.59" cy="-9.36" r="1.02" fill="#b06a1c"/><circle cx="14.91" cy="-0.93" r="1.03" fill="#b06a1c"/><circle cx="-10.40" cy="10.79" r="1.03" fill="#b06a1c"/><circle cx="0.38" cy="-15.02" r="1.03" fill="#b06a1c"/><circle cx="9.90" cy="11.36" r="1.03" fill="#b06a1c"/><circle cx="-15.01" cy="-1.70" r="1.03" fill="#b06a1c"/><circle cx="12.25" cy="-8.91" r="1.03" fill="#b06a1c"/><circle cx="-3.02" cy="14.89" r="1.03" fill="#b06a1c"/><circle cx="-7.85" cy="-13.06" r="1.03" fill="#b06a1c"/><circle cx="14.65" cy="4.34" r="1.04" fill="#b06a1c"/><circle cx="-13.77" cy="6.71" r="1.04" fill="#b06a1c"/><circle cx="5.63" cy="-14.29" r="1.04" fill="#b06a1c"/><circle cx="5.51" cy="14.38" r="1.04" fill="#b06a1c"/><circle cx="-13.81" cy="-6.89" r="1.04" fill="#b06a1c"/><circle cx="14.88" cy="-4.26" r="1.04" fill="#b06a1c"/><circle cx="-8.12" cy="13.23" r="1.04" fill="#b06a1c"/><circle cx="-2.96" cy="-15.28" r="1.04" fill="#b06a1c"/><circle cx="12.53" cy="9.29" r="1.05" fill="#b06a1c"/><circle cx="-15.56" cy="1.62" r="1.05" fill="#b06a1c"/><circle cx="10.40" cy="-11.73" r="1.05" fill="#b06a1c"/><circle cx="0.25" cy="15.72" r="1.05" fill="#b06a1c"/><circle cx="-10.83" cy="-11.45" r="1.05" fill="#b06a1c"/><circle cx="15.76" cy="1.13" r="1.05" fill="#b06a1c"/><circle cx="-12.41" cy="9.84" r="1.05" fill="#b06a1c"/><circle cx="2.51" cy="-15.68" r="1.05" fill="#b06a1c"/><circle cx="8.76" cy="13.29" r="1.06" fill="#b06a1c"/><circle cx="-15.48" cy="-3.89" r="1.06" fill="#b06a1c"/><circle cx="14.08" cy="-7.60" r="1.06" fill="#b06a1c"/><circle cx="-5.26" cy="15.15" r="1.06" fill="#b06a1c"/><circle cx="-6.37" cy="-14.76" r="1.06" fill="#b06a1c"/><circle cx="14.70" cy="6.59" r="1.06" fill="#b06a1c"/><circle cx="-15.33" cy="5.08" r="1.06" fill="#b06a1c"/><circle cx="7.89" cy="-14.14" r="1.06" fill="#b06a1c"/><circle cx="3.74" cy="15.79" r="1.07" fill="#b06a1c"/><circle cx="-13.46" cy="-9.14" r="1.07" fill="#b06a1c"/><circle cx="16.14" cy="-2.36" r="1.07" fill="#b06a1c"/><circle cx="-10.33" cy="12.67" r="1.07" fill="#b06a1c"/><circle cx="-0.94" cy="-16.36" r="1.07" fill="#b06a1c"/><circle cx="11.77" cy="11.45" r="1.07" fill="#b06a1c"/><circle cx="-16.45" cy="-0.50" r="1.07" fill="#b06a1c"/><circle cx="12.50" cy="-10.77" r="1.07" fill="#b06a1c"/><circle cx="-1.94" cy="16.42" r="1.08" fill="#b06a1c"/><circle cx="-9.68" cy="-13.45" r="1.08" fill="#b06a1c"/><circle cx="16.26" cy="3.39" r="1.08" fill="#b06a1c"/><circle cx="-14.31" cy="8.51" r="1.08" fill="#b06a1c"/><circle cx="4.82" cy="-15.98" r="1.08" fill="#b06a1c"/><circle cx="7.26" cy="15.07" r="1.08" fill="#b06a1c"/><circle cx="-15.56" cy="-6.22" r="1.08" fill="#b06a1c"/><circle cx="15.72" cy="-5.94" r="1.08" fill="#b06a1c"/><circle cx="-7.59" cy="15.03" r="1.09" fill="#b06a1c"/><circle cx="-4.56" cy="-16.25" r="1.09" fill="#b06a1c"/><circle cx="14.37" cy="8.92" r="1.09" fill="#b06a1c"/><circle cx="-16.66" cy="3.14" r="1.09" fill="#b06a1c"/><circle cx="10.18" cy="-13.59" r="1.09" fill="#b06a1c"/><circle cx="1.68" cy="16.94" r="1.09" fill="#b06a1c"/><circle cx="-12.71" cy="-11.38" r="1.09" fill="#b06a1c"/><circle cx="17.10" cy="-0.19" r="1.09" fill="#b06a1c"/><circle cx="-12.50" cy="11.71" r="1.09" fill="#b06a1c"/><circle cx="1.31" cy="-17.12" r="1.10" fill="#b06a1c"/><circle cx="10.62" cy="13.54" r="1.10" fill="#b06a1c"/><circle cx="-17.01" cy="-2.81" r="1.10" fill="#b06a1c"/><circle cx="14.48" cy="-9.43" r="1.10" fill="#b06a1c"/><circle r="18" fill="url(#cHi)"/></symbol>
+    <symbol id="cell" viewBox="0 0 52 60"><path d="M26 2 L50 16 V44 L26 58 L2 44 V16 Z"/></symbol>
+  </defs>
+</svg>
+<div class="sunflowers" aria-hidden="true">
+  <svg class="sf-left" viewBox="0 0 300 300"><use href="#sunflower2" x="-40" y="0" width="150" height="150"/><use href="#sunflower2" x="95" y="190" width="160" height="160"/><use href="#sunflower" x="-80" y="110" width="250" height="250"/></svg>
+  <svg class="sf-right" viewBox="0 0 220 220"><use href="#sunflower2" x="-10" y="140" width="110" height="110"/><use href="#sunflower" x="40" y="30" width="210" height="210"/></svg>
+</div>
 <div class="wrap">
   <header>
+    <svg class="deco" viewBox="0 0 240 150" aria-hidden="true">
+      <g stroke="#f0a818" stroke-width="2" stroke-opacity=".55">
+        <use href="#cell" x="150" y="62" width="44" height="51" fill="url(#honeyG)" fill-opacity=".9"/>
+        <use href="#cell" x="194" y="62" width="44" height="51" fill="none"/>
+        <use href="#cell" x="172" y="24" width="44" height="51" fill="url(#honeyG)" fill-opacity=".55"/>
+        <use href="#cell" x="172" y="100" width="44" height="51" fill="none"/>
+        <use href="#cell" x="128" y="100" width="44" height="51" fill="url(#honeyG)" fill-opacity=".35"/>
+        <use href="#cell" x="216" y="24" width="44" height="51" fill="none"/>
+      </g>
+      <path d="M18 112 C50 60 90 130 118 70 S150 30 160 38" fill="none" stroke="#f0a818" stroke-opacity=".6" stroke-width="1.6" stroke-dasharray="3 6"/>
+      <use href="#bee" x="98" y="8" width="64" height="48"/>
+      <use href="#bee" x="0" y="104" width="38" height="29" opacity=".9"/>
+    </svg>
     <div>
       <div class="eyebrow">TYZ171 · Final Çalışma Modülü</div>
       <h1>Temel Yapay Zekâ</h1>
       <div class="subtitle">500 soru · 2026–2027 Güz · Öğr. Gör. Hatice Tekiş</div>
     </div>
-    <div class="stats">
+    <div class="stats" id="quiz-stats">
       <div class="stat"><span class="stat-label">Çözülen</span><span class="stat-value" id="s-done">0</span></div>
       <div class="stat"><span class="stat-label">Doğru</span><span class="stat-value ok" id="s-ok">0</span></div>
       <div class="stat"><span class="stat-label">Yanlış</span><span class="stat-value bad" id="s-bad">0</span></div>
     </div>
   </header>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" id="tab-quiz" role="tab" aria-selected="true">Quiz</button>
+    <button class="tab" id="tab-cards" role="tab" aria-selected="false">Flash Kartlar</button>
+  </nav>
+
+  <div id="quiz-app">
   <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
 
   <!-- START -->
@@ -197,7 +434,7 @@
       <p>Hesap gerektiren sorularda formüller vakada verilmiştir, hesap makinesi gerekmez. Vakalardaki kişi, kurum ve veriler kurgusaldır.</p>
 
       <div class="section-label">Konular</div>
-      <div class="chips" id="topic-chips"></div>
+      <div class="hive" id="topic-chips"></div>
       <div class="row" style="margin-top:12px">
         <button class="btn small" id="all-topics">Tümünü seç</button>
         <button class="btn small" id="no-topics">Temizle</button>
@@ -249,6 +486,7 @@
   <!-- FINAL -->
   <section id="final-screen" hidden>
     <div class="card final">
+      <svg class="bee-final" viewBox="0 0 64 48" aria-hidden="true"><use href="#bee"/></svg>
       <div class="eyebrow">Sonuç</div>
       <div class="final-score" id="f-score"></div>
       <div class="final-percent" id="f-percent"></div>
@@ -262,9 +500,106 @@
     </div>
   </section>
 
+  </div>
+
+  <!-- FLASH CARDS -->
+  <section id="cards-screen" hidden>
+    <div class="card intro">
+      <p>Dersin temel kavramları <strong>kartlar</strong> hâlinde. Karta dokunarak çevir, arkada tanımı ve örneği gör. Bildiğin kartı <strong>Biliyorum</strong>, emin olmadığını <strong>Tekrar et</strong> diye işaretle.</p>
+      <div class="section-label">Konular</div>
+      <div class="hive" id="fc-chips"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="fc-all">Tümünü seç</button>
+        <button class="btn small" id="fc-none">Temizle</button>
+      </div>
+      <div class="row" style="margin-top:16px;gap:18px">
+        <label class="toggle"><input type="checkbox" id="fc-shuffle"> Karışık sıra</label>
+        <label class="toggle"><input type="checkbox" id="fc-onlyagain"> Yalnızca "Tekrar et" dediklerim</label>
+      </div>
+    </div>
+
+    <div class="fc-bar">
+      <span>Kart <b id="fc-pos">0 / 0</b></span>
+      <span><span class="k">✓ <span id="fc-known">0</span></span> · <span class="r">↻ <span id="fc-again">0</span></span></span>
+    </div>
+
+    <div id="fc-area">
+      <button class="fc" id="fc" aria-label="Kartı çevir">
+        <div class="fc-inner">
+          <div class="fc-face fc-front" id="fc-front">
+            <div class="fc-top"><span id="fc-topic"></span><span>Ön yüz</span></div>
+            <div class="fc-front-text" id="fc-q"></div>
+            <div class="fc-hint">Çevirmek için dokun</div>
+          </div>
+          <div class="fc-face fc-back" id="fc-back">
+            <div class="fc-top"><span id="fc-topic2"></span><span>Arka yüz</span></div>
+            <div class="fc-back-text" id="fc-a"></div>
+            <div class="fc-ex" id="fc-x"><b>Örnek</b><span id="fc-xt"></span></div>
+          </div>
+        </div>
+      </button>
+      <div class="fc-actions">
+        <button class="btn again" id="fc-mark-again">↻ Tekrar et</button>
+        <button class="btn know" id="fc-mark-know">✓ Biliyorum</button>
+      </div>
+      <div class="fc-nav">
+        <button class="btn" id="fc-prev">← Önceki</button>
+        <button class="btn small" id="fc-flip">Çevir</button>
+        <button class="btn" id="fc-next">Sonraki →</button>
+      </div>
+    </div>
+    <div class="card fc-empty" id="fc-empty" hidden>Bu seçimde kart yok. Konu seçimini ya da filtreyi değiştir.</div>
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <button class="btn small" id="fc-reset">İşaretleri sıfırla</button>
+    </div>
+    <div class="hint" style="text-align:center">Klavye: Boşluk çevirir, ← → geçiş, B biliyorum, T tekrar et.</div>
+  </section>
+
   <footer>Kapadokya Üniversitesi · Temel Yapay Zekâ (TYZ171) · Ders içi çalışma materyalidir.</footer>
 </div>
 
+<script>
+function buildHive(box, items) {
+  box._items = items;
+  if (!box._ro && window.ResizeObserver) {
+    box._w = 0;
+    box._ro = new ResizeObserver(() => { const w = box.clientWidth; if (w && w !== box._w) { box._w = w; buildHive(box, box._items); } });
+    box._ro.observe(box);
+  }
+  const W = box.clientWidth || 340;
+  const cw = W < 360 ? 100 : 112, gap = 6, h = cw * 1.1547;
+  const n = Math.max(2, Math.floor((W + gap) / (cw + gap)));
+  box.innerHTML = '';
+  let i = 0, r = 0;
+  while (i < items.length) {
+    const per = r % 2 === 0 ? n : n - 1;
+    const row = document.createElement('div');
+    row.className = 'hive-row';
+    if (r > 0) row.style.marginTop = `${-(h * 0.25) + gap * 0.87}px`;
+    items.slice(i, i + per).forEach(it => {
+      const b = document.createElement('button');
+      b.className = 'hex' + (it.on ? ' on' : '');
+      b.style.setProperty('--w', cw + 'px');
+      b.setAttribute('aria-pressed', String(!!it.on));
+      const inner = document.createElement('span');
+      inner.className = 'hex-in';
+      const t = document.createElement('b'); t.textContent = it.label;
+      const c = document.createElement('i'); c.textContent = it.count;
+      inner.append(t, c); b.appendChild(inner);
+      b.onclick = it.click;
+      row.appendChild(b);
+    });
+    const k = Math.min(per, items.length - i);
+    if (k < per && (per - k) % 2 === 1) {
+      const ph = document.createElement('span');
+      ph.className = 'hex'; ph.style.setProperty('--w', cw + 'px'); ph.style.visibility = 'hidden'; ph.setAttribute('aria-hidden', 'true');
+      row.appendChild(ph);
+    }
+    box.appendChild(row);
+    i += per; r++;
+  }
+}
+</script>
 <script>
 {
 const boot = (QUESTIONS) => {
@@ -310,19 +645,7 @@ function updateStats() {
 
 /* ---------- start screen ---------- */
 function renderChips() {
-  const box = $('topic-chips');
-  box.innerHTML = '';
-  TOPICS.forEach(t => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (selected.has(t) ? ' on' : '');
-    b.textContent = t;
-    const c = document.createElement('span');
-    c.className = 'cnt';
-    c.textContent = QUESTIONS.filter(q => q.t === t).length;
-    b.appendChild(c);
-    b.onclick = () => { selected.has(t) ? selected.delete(t) : selected.add(t); renderChips(); };
-    box.appendChild(b);
-  });
+  buildHive($('topic-chips'), TOPICS.map(t => ({ label: t, count: QUESTIONS.filter(q => q.t === t).length + ' soru', on: selected.has(t), click: () => { selected.has(t) ? selected.delete(t) : selected.add(t); renderChips(); } })));
   const n = QUESTIONS.filter(q => selected.has(q.t)).length;
   $('sel-info').textContent = `Seçili: ${n} soru`;
   $('start-btn').disabled = n === 0;
@@ -455,7 +778,7 @@ $('finish-btn').onclick = showFinal;
 $('menu-btn').onclick = () => { $('resume-btn').hidden = false; renderChips(); show('start-screen'); };
 
 document.addEventListener('keydown', e => {
-  if ($('quiz-screen').hidden || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ($('quiz-screen').hidden || $('quiz-app').hidden || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toUpperCase();
   let i = LETTERS.indexOf(k);
   if (i === -1 && '12345'.includes(e.key) && e.key.length === 1) i = parseInt(e.key, 10) - 1;
@@ -532,6 +855,214 @@ if (saved) {
 renderChips();
 };
 fetch('questions.json').then(r => r.json()).then(boot).catch(() => { document.getElementById('sel-info').textContent = 'Sorular yüklenemedi. Sayfayı yenileyin.'; });
+}
+</script>
+<script>
+{
+const CARDS = [
+  // Veri Yanlılığı
+  { t: 'Veri Yanlılığı', f: 'Veri yanlılığı nedir?', b: 'Eğitim verisinin, modelin kullanılacağı grupları dengeli temsil etmemesidir. Model az temsil edilen grupta sık hata yapar.', x: 'Yalnızca yetişkin verisiyle eğitilen işitme testi modeli çocuk hastalarda hata yapar.' },
+  { t: 'Veri Yanlılığı', f: 'Veri yanlılığı nasıl giderilir?', b: 'Eksik gruptan dengeli veri eklenir, model yeniden eğitilir ve o grupta da test edilir.', x: 'Grubu veri setinden çıkarmak ya da test etmeden kullanmak çözüm değildir.' },
+  { t: 'Veri Yanlılığı', f: 'Sorun "aşırı veri" mi, "veri yanlılığı" mı?', b: 'Sorun verinin miktarı değil, temsil ediciliğidir. Veri çok olsa da tek bir gruptan geliyorsa model yanlı olur.', x: 'Milyonlarca resmî haber metniyle eğitilen model gençlerin sosyal medya diline yine uyum sağlayamaz.' },
+  { t: 'Veri Yanlılığı', f: 'Veri yanlılığı neden tehlikelidir?', b: 'Model belirli gruplara karşı sistematik olarak hatalı ve haksız kararlar verir; ayrımcılığa yol açar.', x: 'Ağırlıklı olarak erkek çalışan verisiyle eğitilen işe alım modeli kadın adayları haksız yere eler.' },
+
+  // İstem (Prompt)
+  { t: 'İstem (Prompt)', f: 'İyi bir istemde (prompt) neler bulunur?', b: 'Hedef kitle, amaç/konu, dil düzeyi (sade ya da teknik), uzunluk ve gerekiyorsa biçim.', x: '"Yeni ebeveynler için sade dilde, 1 sayfalık bebek uyku düzeni bilgi notu yaz."' },
+  { t: 'İstem (Prompt)', f: 'Belirsiz istem ne sonuç verir?', b: '"Bana rapor yaz" gibi bağlamsız istemler genel, işe yaramayan çıktılar üretir. Çözüm bağlam eklemektir.', x: 'Aynı istemi tekrar göndermek ya da daha kibar yazmak sonucu iyileştirmez.' },
+  { t: 'İstem (Prompt)', f: 'Dil düzeyi ve uzunluk nasıl seçilir?', b: 'Hedef kitle uzman değilse (hasta, veli, vatandaş) sade dil seçilir. Broşür ve bilgi notu kısa olmalıdır (ör. 1 sayfa).', x: '65 yaş üstü diyabetlilere 10 sayfalık tıbbi terimli metin uygun değildir.' },
+  { t: 'İstem (Prompt)', f: 'İsteme hangi bilgiler asla eklenmez?', b: 'T.C. kimlik numarası, açık adres, ad-soyad, sağlık bilgisi gibi kişisel veriler.', x: 'Diyet listesi için danışanın yaşı, hedefi ve alerjileri yeterlidir; kimlik numarası gerekmez.' },
+
+  // Doğrulama ve Halüsinasyon
+  { t: 'Doğrulama ve Halüsinasyon', f: 'Halüsinasyon nedir?', b: 'Yapay zekânın gerçek olmayan bir bilgi ya da kaynağı akıcı ve emin bir dille üretmesidir.', x: 'Var olmayan bir makaleyi yazar, dergi, sayı ve DOI ile birlikte vermesi.' },
+  { t: 'Doğrulama ve Halüsinasyon', f: 'Uydurma kaynağın belirtileri nelerdir?', b: 'Makale belirtilen dergi sayısında yoktur, DOI başka bir makaleye gider, yazar ya da başlık tutmaz.', x: 'Böyle bir kaynak doğrulanmadan ödevde kullanılmamalıdır.' },
+  { t: 'Doğrulama ve Halüsinasyon', f: 'Bir kaynak ne zaman kullanılabilir?', b: 'Makale aynı yazar, başlık ve sayfalarla bulunursa, DOI doğru makaleye giderse ve bilgi metinde gerçekten yazıyorsa.', x: 'YZ kaynak verdi diye bilgi kendiliğinden doğru sayılmaz.' },
+  { t: 'Doğrulama ve Halüsinasyon', f: 'YZ bir kaynağa atıf yapınca ilk doğrulama adımı nedir?', b: 'Atıf yapılan kaynağı bulup ilgili bölümü okumak.', x: 'Aynı soruyu tekrar sormak, başka bir YZ\'ye sormak ya da yalnızca başlığa bakmak yetmez.' },
+  { t: 'Doğrulama ve Halüsinasyon', f: 'En güvenilir doğrulama kaynakları hangileridir?', b: 'Hakemli dergideki makaleler ve resmî kurum kaynakları (bakanlıklar, TÜİK, uluslararası sağlık kuruluşları).', x: 'Blog, forum yorumu, kaynaksız sosyal medya videosu güvenilir değildir.' },
+
+  // RAG
+  { t: 'RAG', f: 'RAG nedir?', b: 'Retrieval-Augmented Generation (bilgi getirme destekli üretim): model cevap vermeden önce kurumun belgelerinden ilgili parçaları bulur ve cevabını bunlara dayandırır.', x: 'Hastane asistanının kendi enfeksiyon kontrol prosedürlerine göre cevap vermesi.' },
+  { t: 'RAG', f: 'RAG ne zaman gerekir?', b: 'Bilgi kuruma özgü ve güncel olduğunda: ziyaret saatleri, yönetmelik, ilaç listesi, randevu takvimi, vergi tarifesi.', x: 'Model bu belgeleri eğitimde görmediği için kendi başına bilemez.' },
+  { t: 'RAG', f: 'RAG ne zaman gerekmez?', b: 'Genel bilgi yeterliyse: bir kavramı açıklamak, yazım hatası düzeltmek, üslubu değiştirmek, şiir yazmak.', x: '"Fotosentezi basitçe açıkla" isteği için RAG gerekmez.' },
+  { t: 'RAG', f: 'RAG cevabı nasıl güvenilir hâle gelir?', b: 'Cevabın hangi belgeden ve hangi sayfadan geldiği gösterilerek. Kullanıcı bilgiyi kontrol edebilir.', x: 'Kaynağı gizlemek ya da daha emin bir dille yazmak güveni artırmaz.' },
+
+  // KVKK ve Veri Etiği
+  { t: 'KVKK ve Veri Etiği', f: 'KVKK ve kişisel veri nedir?', b: '6698 sayılı Kişisel Verilerin Korunması Kanunu. Kimliği belirli ya da belirlenebilir bir kişiye ait her bilgi kişisel veridir.', x: 'Ad-soyad, T.C. no, telefon, adres, fotoğraf, ses kaydı, öğrenci notu.' },
+  { t: 'KVKK ve Veri Etiği', f: 'Özel nitelikli kişisel veri nedir?', b: 'Daha sıkı korunan veri türleridir: sağlık, biyometrik ve genetik veri, ceza mahkûmiyeti, din, ırk gibi.', x: 'Hastanın tanısı ya da danışanın terapi notları özel nitelikli veridir.' },
+  { t: 'KVKK ve Veri Etiği', f: 'Genel bir sohbet botuna kişisel veri yazmak neden risklidir?', b: 'Kişisel veri, kontrol edilemeyen bir üçüncü tarafa aktarılmış olur; KVKK ihlali riski doğar. Ücretsiz olması veriyi korumaz.', x: 'Hastanın adını ve test sonucunu bota yazıp rapor istemek.' },
+  { t: 'KVKK ve Veri Etiği', f: 'Hangi paylaşım kişisel veri sayılmaz?', b: 'Kimseyi tanımlamayan genel ya da toplam bilgi.', x: '"Serviste bu ay 12 düşme oldu" ya da "3 yaş için oyun önerileri" KVKK riski taşımaz.' },
+  { t: 'KVKK ve Veri Etiği', f: 'Kişisel verilerle model eğitmeden önce ne yapılır?', b: 'Veriler anonimleştirilir ve gerekli izinler (açık rıza, etik kurul vb.) alınır.', x: 'Verileri isimleriyle tutmak ya da izinsiz paylaşmak uygun değildir.' },
+
+  // İnsan Gözetimi ve Sorumluluk
+  { t: 'İnsan Gözetimi ve Sorumluluk', f: 'YZ çıktısının karardaki rolü nedir?', b: 'Karar destek aracıdır; kesin hüküm değildir. Son karar her zaman insandadır.', x: 'KTG\'yi "normal" bulan YZ, ebenin klinik değerlendirmesinin yerini almaz.' },
+  { t: 'İnsan Gözetimi ve Sorumluluk', f: 'YZ ile uzmanın gözlemi çelişirse ne yapılır?', b: 'Uzman kendi değerlendirmesine güvenir ve durumu sorumlu kişiye (hekim, amir, ekip) bildirir.', x: 'YZ "risk yok" dese de belirti gören psikolog ekibine haber verir.' },
+  { t: 'İnsan Gözetimi ve Sorumluluk', f: 'YZ hatalı öneri verdiğinde sorumluluk kimdedir?', b: 'Öneriyi kontrol etmeden onaylayan insandadır; çünkü son kararı insan verir.', x: 'Kontrolsüz onaylanan yanlış diyet planında sorumluluk diyetisyendedir.' },
+  { t: 'İnsan Gözetimi ve Sorumluluk', f: 'Bir YZ aracının dengeli değerlendirmesi nasıldır?', b: 'Katkı sağlar ama hata yapabilir; bu yüzden çıktısı uzman tarafından denetlenir.', x: '"Hiç hata yapmaz" ya da "her kararı kendisi vermeli" görüşleri yanlıştır.' },
+
+  // YZ Ajanları
+  { t: 'YZ Ajanları', f: 'Sıradan sohbet botu nasıl çalışır?', b: 'Tek soruya tek cevap verir, hiçbir araç kullanmaz, eylem yapmaz.', x: '"Ziyaret saatleri nedir?" sorusuna yalnızca yazılı cevap veren sistem.' },
+  { t: 'YZ Ajanları', f: 'YZ ajanı nedir?', b: 'Bir hedefe göre adımlarını planlar, araçları kullanır ve eylem yapar.', x: 'Takvimi kontrol edip hatırlatma mesajı gönderen ve kaydı güncelleyen sistem.' },
+  { t: 'YZ Ajanları', f: 'Ajanı sohbet botundan nasıl ayırt ederim?', b: 'Vakada "kontrol ediyor, gönderiyor, oluşturuyor, güncelliyor" gibi birden çok eylem varsa ajandır.', x: 'Yalnızca "açıklama yazıyor" diyorsa sıradan bir sohbet botudur.' },
+
+  // YZ Alanları
+  { t: 'YZ Alanları', f: 'Doğal dil işleme (NLP)', b: 'Yazılı metni anlama, sınıflandırma, özetleme ve üretme.', x: 'Dilekçeleri konusuna göre ayırmak, epikrizden ilaç adlarını çıkarmak, mahkeme kararlarını özetlemek.' },
+  { t: 'YZ Alanları', f: 'Bilgisayarla görü', b: 'Fotoğraf, görüntü ve videodan bilgi çıkarma.', x: 'Röntgende zatürre bulgusu, kamerada kavga tespiti, ultrasonda baş çevresi ölçümü.' },
+  { t: 'YZ Alanları', f: 'Ses/konuşma tanıma', b: 'Konuşma sesini işleme: sesi yazıya dökme ya da ses kaydını değerlendirme.', x: 'Hekimin söylediklerini yazıya dökmek, duruşma kaydından tutanak çıkarmak.' },
+  { t: 'YZ Alanları', f: 'Pekiştirmeli öğrenme', b: 'Ödül ve ceza alarak deneme–yanılma ile en iyi davranışı öğrenme.', x: 'Bekleme süresi azaldıkça ödül alan trafik ışığı yazılımı, en iyi rotayı öğrenen depo robotu.' },
+  { t: 'YZ Alanları', f: 'Öneri sistemleri', b: 'Kullanıcının geçmiş tercihlerine bakarak yeni içerik önerme.', x: 'Ödünç alınan kitaplara göre yeni kitap öneren kütüphane sistemi.' },
+  { t: 'YZ Alanları', f: 'Duygu analizi', b: 'Metinleri olumlu, olumsuz ya da nötr diye ayırma. Bir doğal dil işleme uygulamasıdır.', x: 'Vatandaşların park projesi yorumlarını sınıflandırmak.' },
+
+  // YZ Araçları
+  { t: 'YZ Araçları', f: 'Canva', b: 'Hazır şablonlarla afiş, poster ve sosyal medya görseli tasarlama.', x: 'Mahalle etkinliği afişi, okul panosu posteri.' },
+  { t: 'YZ Araçları', f: 'Gamma', b: 'Yazılı metinden kısa sürede slayt sunumu oluşturma.', x: 'Politika raporundan ya da seminer notlarından sunum hazırlamak.' },
+  { t: 'YZ Araçları', f: 'Consensus', b: 'Bilimsel makaleleri bulur; bir soruya literatürün ne cevap verdiğini kısa özetlerle gösterir.', x: '"Egzersiz kaygıyı azaltır mı?" sorusuna makale özetleri.' },
+  { t: 'YZ Araçları', f: 'Elicit', b: 'Makaleleri tarayıp yöntem ve bulgularını tablo hâlinde karşılaştırma.', x: 'Bası yarası önleme çalışmalarını tabloda karşılaştırmak.' },
+  { t: 'YZ Araçları', f: 'Perplexity', b: 'Güncel konularda internet kaynaklarına bağlantı vererek kısa cevap üretme.', x: 'Güncel bir haberi kaynak bağlantılarıyla özetlemek.' },
+  { t: 'YZ Araçları', f: 'NotebookLM', b: 'Yalnızca kullanıcının yüklediği belgelere dayanarak, kaynak göstererek soru-cevap ve özet.', x: 'Ders notlarından ya da mevzuat PDF\'lerinden soru-cevap yapmak.' },
+  { t: 'YZ Araçları', f: 'ElevenLabs', b: 'Metni farklı dillerde doğal insan sesiyle seslendirme.', x: 'Hasta bilgilendirme videosu için seslendirme.' },
+  { t: 'YZ Araçları', f: 'Synthesia', b: 'Konuşan bir sanal sunucu (avatar) ile anlatım videosu hazırlama.', x: 'Personel eğitim videosu.' },
+  { t: 'YZ Araçları', f: 'Midjourney ve DALL·E', b: 'Metin tarifinden (prompt) özgün görsel ya da çizim üretme.', x: 'Masal kitabı çizimi, "yeşil akıllı şehir" görseli.' },
+  { t: 'YZ Araçları', f: 'Sora', b: 'Yazılı tariften kısa video sahnesi üretme.', x: 'Belediye tanıtım filmi için sahne.' },
+  { t: 'YZ Araçları', f: 'Suno', b: 'Verilen sözlerden ya da tariften müzik ve şarkı üretme.', x: 'Anaokulu etkinliği için kısa şarkı.' },
+
+  // AB Yapay Zekâ Yasası
+  { t: 'AB Yapay Zekâ Yasası', f: 'AB Yapay Zekâ Yasası sistemleri nasıl sınıflar?', b: 'Risk düzeyine göre dört grup: kabul edilemez, yüksek, sınırlı ve minimal risk. Risk arttıkça kurallar sıkılaşır.', x: '' },
+  { t: 'AB Yapay Zekâ Yasası', f: 'Kabul edilemez risk', b: 'Kullanımı tamamen yasaktır.', x: 'Sosyal puanlama, internetten rastgele yüz toplama, iş yerinde ya da okulda duygu tanıma, yalnızca kişilik özelliklerine bakarak suç öngörüsü.' },
+  { t: 'AB Yapay Zekâ Yasası', f: 'Yüksek risk', b: 'İzin verilir ama sıkı kurallar ve insan gözetimi şarttır.', x: 'Tıbbi tanı önerisi, özgeçmiş eleme, sınav puanlama, kredi puanı, sosyal yardım uygunluğu, tekrar suç riski değerlendirmesi.' },
+  { t: 'AB Yapay Zekâ Yasası', f: 'Sınırlı risk', b: 'Temel yükümlülük şeffaflıktır: kullanıcıya karşısındakinin ya da içeriğin YZ olduğu açıkça bildirilir.', x: 'Hastane ya da belediye sitesindeki sohbet botu, deepfake içerik.' },
+  { t: 'AB Yapay Zekâ Yasası', f: 'Minimal risk', b: 'Ek bir yasal yükümlülük getirilmemiştir.', x: 'Spam filtresi, oyundaki rakip karakterler, yazım denetimi.' },
+
+  // Doğrusal Regresyon
+  { t: 'Doğrusal Regresyon', f: 'Basit doğrusal regresyon denklemi', b: 'ŷ = b₀ + b₁x. b₀ kesişim, b₁ eğim, x girdi, ŷ tahmin edilen değerdir.', x: 'ŷ = 10 + 2x → toplantı sayısından katılım oranı tahmini.' },
+  { t: 'Doğrusal Regresyon', f: 'Kesişim (b₀) neyi gösterir?', b: 'x = 0 iken ŷ\'nin beklenen (ortalama) değerini.', x: 'ŷ = 7 + 3x → uyku 0 saat iken dikkat puanı ortalama 7 olur.' },
+  { t: 'Doğrusal Regresyon', f: 'Eğim (b₁) neyi gösterir?', b: 'x 1 birim artınca ŷ\'nin ortalama ne kadar değiştiğini.', x: 'ŷ = 3 + 4x → oturum sayısı 1 artınca bilgi puanı ortalama 4 artar.' },
+  { t: 'Doğrusal Regresyon', f: 'Regresyonla tahmin nasıl hesaplanır?', b: 'x değeri denklemde yerine konur: önce çarpma, sonra toplama.', x: 'ŷ = 8 + 6x, x = 3 → 8 + 18 = 26.' },
+  { t: 'Doğrusal Regresyon', f: 'Çoklu doğrusal regresyon', b: 'Birden fazla değişkenle tahmin: ŷ = b₀ + b₁x₁ + b₂x₂. Her değişken kendi katsayısıyla çarpılıp toplanır.', x: 'ŷ = 30 + 4x₁ − 5x₂, x₁ = 3, x₂ = 5 → 30 + 12 − 25 = 17.' },
+  { t: 'Doğrusal Regresyon', f: 'Bir değişken artınca tahmin ne kadar değişir?', b: 'Diğer değişken sabitken: değişim = o değişkenin katsayısı × artış miktarı. Negatif katsayı tahmini azaltır.', x: 'ŷ = 40 + 6x₁ − 2x₂, x₂ 2 artarsa → −2 × 2 = 4 puan azalır.' },
+
+  // Regresyon Türleri
+  { t: 'Regresyon Türleri', f: 'Hangi model uygun? İlk adım', b: 'Tablodaki ardışık farklara bak: her değeri bir öncekinden çıkar.', x: '27, 34, 41, 48 → farklar +7, +7, +7.' },
+  { t: 'Regresyon Türleri', f: 'Doğrusal regresyon ne zaman seçilir?', b: 'Ardışık farklar hep aynıysa: sabit artış, düz bir çizgi.', x: '9, 16, 23, 30, 37 → farklar hep +7.' },
+  { t: 'Regresyon Türleri', f: 'Polinom regresyon ne zaman seçilir?', b: 'İlişki eğriyse: artışlar giderek büyüyorsa ya da değerler önce artıp sonra azalıyorsa (veya tersi).', x: '10, 19, 34, 55 (farklar büyüyor) ya da 40, 60, 70, 60, 40 (ters U).' },
+  { t: 'Regresyon Türleri', f: 'Lojistik regresyon ne zaman seçilir?', b: 'Çıktı yalnızca iki sınıftan biriyse (0/1, evet/hayır).', x: 'Yeniden yatış: 1 = yattı, 0 = yatmadı.' },
+
+  // Hata Metrikleri
+  { t: 'Hata Metrikleri', f: 'Hata (e) nasıl hesaplanır?', b: 'e = y − ŷ, yani gerçek değer eksi tahmin.', x: 'Gerçek 18, tahmin 12 → e = 6. Gerçek 3, tahmin 9 → e = −6.' },
+  { t: 'Hata Metrikleri', f: 'MAE (Ortalama Mutlak Hata)', b: 'MAE = (1/n)·Σ|y − ŷ|. Hataların mutlak değerleri toplanır, kayıt sayısına bölünür.', x: 'Hatalar 2, −2, 2 → (2 + 2 + 2)/3 = 2.' },
+  { t: 'Hata Metrikleri', f: 'MSE (Ortalama Kare Hata)', b: 'MSE = (1/n)·Σ(y − ŷ)². Hataların kareleri toplanır, kayıt sayısına bölünür.', x: 'Hatalar 2, −2, 2 → (4 + 4 + 4)/3 = 4.' },
+  { t: 'Hata Metrikleri', f: 'RMSE (Kök Ortalama Kare Hata)', b: 'RMSE = √MSE. Hatayı yeniden orijinal birime döndürür.', x: 'MSE = 36 → RMSE = 6. (RMSE ≠ MSE²; 1296 tuzak şıktır.)' },
+  { t: 'Hata Metrikleri', f: 'Neden mutlak değer ya da kare alınır?', b: 'Pozitif ve negatif hatalar toplanınca birbirini götürür. Mutlak değer ya da kare alınca bu önlenir. MAE hiçbir zaman negatif olamaz.', x: 'Hataları işaretiyle toplayıp ortalamak (ör. "MAE = −3") yanlıştır.' },
+
+  // Yapay Sinir Ağı
+  { t: 'Yapay Sinir Ağı', f: 'Yapay nöron nasıl çalışır?', b: 'Girdileri ağırlıklarıyla çarpar, toplar, bias ekler ve sonuca göre karar verir.', x: 'Girdiler: form sayısı, belge sayısı, ön görüşme.' },
+  { t: 'Yapay Sinir Ağı', f: 'Ağırlıklı toplam (z) formülü', b: 'z = x₁·w₁ + x₂·w₂ + x₃·w₃ + b', x: 'x = (0, 2, 1), w = (1, −1, 2), b = −2 → 0 − 2 + 2 − 2 = −2.' },
+  { t: 'Yapay Sinir Ağı', f: 'Ağırlık (w) ve bias (b) nedir?', b: 'Ağırlık, bir girdinin karara ne kadar ve hangi yönde etki ettiğini gösterir. Bias, toplamı kaydıran sabit terimdir.', x: 'Negatif ağırlık, girdi arttıkça z\'yi düşürür.' },
+  { t: 'Yapay Sinir Ağı', f: 'Nöron kararı nasıl verir?', b: 'Eşik kuralına göre: z ≥ 0 ise bir sınıf (ör. "riskli"), z < 0 ise diğer sınıf ("risksiz").', x: 'z = 0 da "≥ 0" kuralına girer.' },
+  { t: 'Yapay Sinir Ağı', f: 'Ağırlıklar ne zaman güncellenir?', b: 'Tahmin gerçek durumla uyuşmuyorsa (tahmin yanlışsa). Tahmin doğruysa ağırlıklar güncellenmez. Öğrenme budur.', x: 'z = −2 → "risksiz", gerçek "riskli" → yanlış, güncellenmeli.' },
+];
+
+const FC_STORE = 'tyz171_cards_v1';
+const $ = id => document.getElementById(id);
+const FC_TOPICS = [...new Set(CARDS.map(c => c.t))];
+CARDS.forEach((c, i) => c.id = i);
+let fcMarks = {};          // id -> 'k' | 'r'
+let fcSel = new Set(FC_TOPICS);
+let fcList = [], fcPos = 0;
+try {
+  const s = JSON.parse(localStorage.getItem(FC_STORE) || 'null');
+  if (s) { fcMarks = s.marks || {}; if (s.topics) fcSel = new Set(s.topics.filter(t => FC_TOPICS.includes(t))); }
+} catch (e) {}
+const fcSave = () => { try { localStorage.setItem(FC_STORE, JSON.stringify({ marks: fcMarks, topics: [...fcSel] })); } catch (e) {} };
+
+function fcBuild(keepId) {
+  let list = CARDS.filter(c => fcSel.has(c.t));
+  if ($('fc-onlyagain').checked) list = list.filter(c => fcMarks[c.id] === 'r');
+  if ($('fc-shuffle').checked) {
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  }
+  fcList = list;
+  const k = keepId === undefined ? -1 : list.findIndex(c => c.id === keepId);
+  fcPos = k >= 0 ? k : 0;
+  fcRender();
+}
+function fcChips() {
+  buildHive($('fc-chips'), FC_TOPICS.map(t => ({ label: t, count: CARDS.filter(c => c.t === t).length + ' kart', on: fcSel.has(t), click: () => { fcSel.has(t) ? fcSel.delete(t) : fcSel.add(t); fcSave(); fcChips(); fcBuild(); } })));
+}
+function fcRender() {
+  const sel = CARDS.filter(c => fcSel.has(c.t));
+  $('fc-known').textContent = sel.filter(c => fcMarks[c.id] === 'k').length;
+  $('fc-again').textContent = sel.filter(c => fcMarks[c.id] === 'r').length;
+  const empty = fcList.length === 0;
+  $('fc-area').hidden = empty;
+  $('fc-empty').hidden = !empty;
+  $('fc-pos').textContent = empty ? '0 / 0' : `${fcPos + 1} / ${fcList.length}`;
+  if (empty) return;
+  const c = fcList[fcPos];
+  $('fc').classList.remove('flipped');
+  $('fc-topic').textContent = c.t;
+  $('fc-topic2').textContent = c.t;
+  $('fc-q').textContent = c.f;
+  $('fc-a').textContent = c.b;
+  $('fc-xt').textContent = c.x;
+  $('fc-x').hidden = !c.x;
+  const m = fcMarks[c.id];
+  ['fc-front', 'fc-back'].forEach(id => {
+    $(id).classList.toggle('known', m === 'k');
+    $(id).classList.toggle('again', m === 'r');
+  });
+  $('fc-prev').disabled = fcPos === 0;
+  $('fc-next').disabled = fcPos === fcList.length - 1;
+}
+const fcFlip = () => { if (fcList.length) $('fc').classList.toggle('flipped'); };
+const fcGo = d => { const p = fcPos + d; if (p >= 0 && p < fcList.length) { fcPos = p; fcRender(); } };
+function fcMark(v) {
+  if (!fcList.length) return;
+  const c = fcList[fcPos];
+  fcMarks[c.id] = v;
+  fcSave();
+  if ($('fc-onlyagain').checked && v === 'k') {
+    fcList.splice(fcPos, 1);
+    if (fcPos >= fcList.length) fcPos = Math.max(0, fcList.length - 1);
+    fcRender();
+  } else if (fcPos < fcList.length - 1) { fcPos++; fcRender(); }
+  else fcRender();
+}
+$('fc').onclick = fcFlip;
+$('fc-flip').onclick = fcFlip;
+$('fc-prev').onclick = () => fcGo(-1);
+$('fc-next').onclick = () => fcGo(1);
+$('fc-mark-know').onclick = () => fcMark('k');
+$('fc-mark-again').onclick = () => fcMark('r');
+$('fc-shuffle').onchange = () => fcBuild();
+$('fc-onlyagain').onchange = () => fcBuild();
+$('fc-all').onclick = () => { fcSel = new Set(FC_TOPICS); fcSave(); fcChips(); fcBuild(); };
+$('fc-none').onclick = () => { fcSel = new Set(); fcSave(); fcChips(); fcBuild(); };
+$('fc-reset').onclick = () => { fcMarks = {}; fcSave(); fcBuild(); };
+
+document.addEventListener('keydown', e => {
+  if ($('cards-screen').hidden || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcFlip(); }
+  else if (e.key === 'ArrowRight') fcGo(1);
+  else if (e.key === 'ArrowLeft') fcGo(-1);
+  else if (e.key.toLowerCase() === 'b') fcMark('k');
+  else if (e.key.toLowerCase() === 't') fcMark('r');
+});
+
+function setTab(name) {
+  const cards = name === 'kartlar';
+  $('quiz-app').hidden = cards;
+  $('quiz-stats').hidden = cards;
+  $('cards-screen').hidden = !cards;
+  $('tab-quiz').classList.toggle('on', !cards);
+  $('tab-cards').classList.toggle('on', cards);
+  $('tab-quiz').setAttribute('aria-selected', String(!cards));
+  $('tab-cards').setAttribute('aria-selected', String(cards));
+}
+$('tab-quiz').onclick = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); setTab('quiz'); };
+$('tab-cards').onclick = () => { location.hash = 'kartlar'; };
+addEventListener('hashchange', () => setTab(location.hash === '#kartlar' ? 'kartlar' : 'quiz'));
+fcChips();
+fcBuild();
+setTab(location.hash === '#kartlar' ? 'kartlar' : 'quiz');
 }
 </script>
 </body>
