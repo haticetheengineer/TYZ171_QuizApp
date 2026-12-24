@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Temel Yapay Zekâ (TYZ171) — Final Çalışma Soruları</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta property="og:title" content="Temel Yapay Zekâ (TYZ171) — Final Çalışma Modülü">
+<meta property="og:description" content="500 soru, 14 konu ve 71 flash kartla interaktif final çalışma modülü · Kapadokya Üniversitesi">
+<meta property="og:image" content="https://haticetheengineer.github.io/TYZ171_QuizApp/thumb.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Temel Yapay Zekâ (TYZ171) dersi için 500 soruluk interaktif final çalışma testi ve kavram flash kartları. Öğrenci şık seçer; doğru şık yeşil, yanlış seçilen şık kırmızı olur ve kısa bir açıklama gösterilir. Konu filtresi, karışık sıra, soru numarasına atlama ve konu bazlı sonuç ekranı vardır. Koyu temalı çoktan seçmeli quiz.">
 <style>
   :root {
@@ -645,7 +651,7 @@ function updateStats() {
 
 /* ---------- start screen ---------- */
 function renderChips() {
-  buildHive($('topic-chips'), TOPICS.map(t => ({ label: t, count: QUESTIONS.filter(q => q.t === t).length + ' soru', on: selected.has(t), click: () => { selected.has(t) ? selected.delete(t) : selected.add(t); renderChips(); } })));
+  buildHive($('topic-chips'), TOPICS.map(t => ({ label: t, count: QUESTIONS.filter(q => q.t === t).length + ' soru', on: selected.has(t), click: () => { if (selected.size === TOPICS.length) selected = new Set([t]); else if (selected.has(t)) selected.delete(t); else selected.add(t); renderChips(); } })));
   const n = QUESTIONS.filter(q => selected.has(q.t)).length;
   $('sel-info').textContent = `Seçili: ${n} soru`;
   $('start-btn').disabled = n === 0;
@@ -985,7 +991,7 @@ function fcBuild(keepId) {
   fcRender();
 }
 function fcChips() {
-  buildHive($('fc-chips'), FC_TOPICS.map(t => ({ label: t, count: CARDS.filter(c => c.t === t).length + ' kart', on: fcSel.has(t), click: () => { fcSel.has(t) ? fcSel.delete(t) : fcSel.add(t); fcSave(); fcChips(); fcBuild(); } })));
+  buildHive($('fc-chips'), FC_TOPICS.map(t => ({ label: t, count: CARDS.filter(c => c.t === t).length + ' kart', on: fcSel.has(t), click: () => { if (fcSel.size === FC_TOPICS.length) fcSel = new Set([t]); else if (fcSel.has(t)) fcSel.delete(t); else fcSel.add(t); fcSave(); fcChips(); fcBuild(); } })));
 }
 function fcRender() {
   const sel = CARDS.filter(c => fcSel.has(c.t));
