@@ -7,7 +7,7 @@ Bu modül, dönem boyunca işlenen yapay zekâ kavramlarını **500 çoktan seç
 
 ## 🔗 Canlı Erişim
 
-**[🚀 Quiz'i başlat](https://haticetheengineer.github.io/tyz171_final/)**
+**[🚀 Quiz'i başlat](https://haticetheengineer.github.io/TYZ171_QuizApp/)**
 
 ## 📚 Kapsanan Konular
 
@@ -77,7 +77,7 @@ Bu materyal, Kapadokya Üniversitesi Temel Yapay Zekâ (TYZ171) dersi kapsamınd
 
 ## 👩‍🏫 Hazırlayan
 
-**Öğr. Gör. Hatice Tekiş**  
+**Öğr. Gör.Hatice Tekiş**  
 Kapadokya Üniversitesi
 
 ---
